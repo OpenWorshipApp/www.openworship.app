@@ -1,7 +1,180 @@
+/*
+ * Site-only layout. Anything that also exists in the desktop app belongs in
+ * `appTheme.css` instead.
+ */
+
 #root {
   width: 100%;
-  height: 100%;
-  overflow: hidden;
   margin: 0;
   padding: 0;
+}
+
+/* -- Header ---------------------------------------------------------------
+ * The app's `#app-header` is a 34px strip of tabs with a
+ * `app-highlight-border-bottom` under it. Same strip here, sized for a logo
+ * and made sticky, because the site scrolls where the console does not.
+ */
+.app #app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: blur(8px);
+}
+
+.app[data-bs-theme='dark'] #app-header {
+  background-color: color-mix(in srgb, var(--bs-gray-800) 88%, transparent);
+}
+
+.app[data-bs-theme='light'] #app-header {
+  background-color: color-mix(in srgb, var(--bs-gray-200) 88%, transparent);
+}
+
+.app .app-brand {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* -- Footer ---------------------------------------------------------------
+ * Same hairline the header wears, mirrored. The console's own `> .footer` is
+ * a 5px `--bs-dark` strip with nothing in it; the site has links to put there.
+ */
+.app[data-bs-theme='dark'] > .footer {
+  border-top: 1px solid var(--bs-gray-600);
+}
+
+.app[data-bs-theme='light'] > .footer {
+  border-top: 1px solid var(--bs-gray-400);
+}
+
+.app .app-header-link {
+  color: inherit;
+  font-weight: 500;
+  font-size: var(--app-text-md);
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--bs-border-radius);
+  opacity: 0.85;
+}
+
+.app .app-header-link:hover {
+  color: inherit;
+  opacity: 1;
+  text-decoration: none;
+}
+
+/* The theme picker mirrors the app's Settings > Theme select, icon included. */
+.app .app-theme-select {
+  width: auto;
+  font-size: var(--app-text-md);
+  padding-top: 0.15rem;
+  padding-bottom: 0.15rem;
+  cursor: pointer;
+}
+
+/* -- Accent buttons -------------------------------------------------------
+ * The site used `btn-info` for every call to action, which is Bootstrap's
+ * #0dcaf0 -- a colour the design system never chose. It reads at roughly
+ * 1.9:1 as outline text on the light shell (`--bs-gray-200`), so the header's
+ * Download button was close to invisible in light mode, and its cyan fill
+ * sits a few degrees off `--app-accent`, so the two looked like a mistake
+ * side by side.
+ *
+ * Bootstrap 5.3 drives buttons entirely through `--bs-btn-*`, so a variant
+ * built on the app's one accent is just eight custom properties. The label
+ * colour flips with the theme because the accent does: #5eead4 is a light
+ * teal that needs dark ink, #0f766e is a dark teal that needs white.
+ */
+.app .btn-app-accent,
+.app .btn-app-accent-outline {
+  --bs-btn-border-color: var(--app-accent);
+  --bs-btn-focus-shadow-rgb: 94, 234, 212;
+}
+
+.app .btn-app-accent {
+  --bs-btn-bg: var(--app-accent);
+}
+
+.app .btn-app-accent-outline {
+  --bs-btn-color: var(--app-accent);
+  --bs-btn-bg: transparent;
+}
+
+/* Dark: light-teal fill -> dark ink. 13:1. */
+.app[data-bs-theme='dark'] .btn-app-accent {
+  --bs-btn-color: #212529;
+}
+
+/* Light: dark-teal fill -> white ink. 5.3:1. */
+.app[data-bs-theme='light'] .btn-app-accent {
+  --bs-btn-color: #ffffff;
+}
+
+/*
+ * `bootstrap-override.scss` pins every hover colour to its resting value --
+ * a hovered button in this system lights up, it does not change colour. The
+ * outline variant is the one place that needs saying again, because
+ * Bootstrap's own `.btn-outline-*` fills on hover.
+ */
+.app .btn-app-accent-outline:hover:not(:disabled):not(.disabled) {
+  --bs-btn-hover-bg: color-mix(in srgb, var(--app-accent) 12%, transparent);
+  --bs-btn-hover-color: var(--app-accent);
+}
+
+/* -- Home tiles -----------------------------------------------------------
+ * The console navigates by tabs; the site has no tabs, so its landing page
+ * uses the app's other navigation surface -- the card -- one per destination.
+ */
+.app .app-tile {
+  display: block;
+  color: inherit;
+  height: 100%;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.app .app-tile:hover {
+  color: inherit;
+  text-decoration: none;
+  transform: translateY(-2px);
+  border-color: var(--app-accent);
+  box-shadow: 0 0 0 1px var(--app-accent-halo), 0 6px 18px var(--app-accent-halo);
+}
+
+.app .app-tile:hover .app-tile-title {
+  text-shadow: 0 0 0.48rem var(--app-accent-halo);
+}
+
+.app .app-tile-icon {
+  font-size: var(--app-text-xl);
+  color: var(--app-accent);
+  line-height: 1;
+}
+
+.app .app-tile-title {
+  font-size: var(--app-text-lg);
+  font-weight: 600;
+  margin: 0;
+}
+
+/* -- Page shell ----------------------------------------------------------- */
+.app .app-page {
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+.app .app-page-title {
+  font-size: var(--app-text-xl);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/*
+ * Checksums, commit ids and terminal snippets: long, unbreakable, and the
+ * reason the download cards used to scroll sideways on a phone.
+ */
+.app .app-mono {
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+  font-size: var(--app-text-sm);
+  word-break: break-all;
 }

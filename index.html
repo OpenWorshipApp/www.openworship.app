@@ -3,12 +3,38 @@
   <head>
     <meta charset="utf-8" />
     <link rel="icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/logo192.png" />
     <link rel="manifest" href="/manifest.json" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Open Worship app - free and open-source presentation software for worship services."
+    />
     <title>Open Worship app</title>
+    <script>
+      /*
+       * Paint the shell before React mounts, or a dark-themed reload flashes
+       * white first. Same rule as `checkIsDarkMode` in `src/themeHelpers.ts`
+       * and the same storage key -- keep the three in step.
+       */
+      (function () {
+        try {
+          var stored = localStorage.getItem('app:theme-source');
+          var isDark =
+            stored === 'dark' ||
+            ((stored === null || stored === 'system') &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var theme = isDark ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-bs-theme', theme);
+          document.documentElement.style.colorScheme = theme;
+        } catch (error) {
+          document.documentElement.setAttribute('data-bs-theme', 'light');
+        }
+      })();
+    </script>
   </head>
   <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
