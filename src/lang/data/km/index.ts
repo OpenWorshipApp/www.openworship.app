@@ -68,7 +68,18 @@ const dictionary = {
     "អ្វីៗទាំងអស់ដែលមានដង្ហើម ចូរសរសើរតម្កើងព្រះអម្ចាស់។",
 
   // -- Home -----------------------------------------------------------------
-  "Free and open-source presentation software for worship services -- slides, lyrics, Bible text and backgrounds on the screen the congregation sees. This site is the beta testing home page.":
+  /*
+   * The reference on the hero slide. The verse itself is already above, under
+   * Chrome -- the footer signs off with it and the hero now shows it, so the
+   * two share one entry.
+   *
+   * NEEDS A NATIVE REVIEW before release: "ទំនុកតម្កើង" is the usual Khmer
+   * name for Psalms, and the numerals follow `numList`, but which book naming
+   * a Cambodian congregation actually reads on a slide is a call for someone
+   * who sits in one. See the note at the bottom of this file.
+   */
+  "Psalm 150:6": "ទំនុកតម្កើង ១៥០:៦",
+  "Free and open-source presentation software for worship services — slides, lyrics, Bible text and backgrounds on the screen the congregation sees. This site is the beta testing home page.":
     "កម្មវិធីបញ្ចាំងសម្រាប់កម្មវិធីថ្វាយបង្គំ ដែលឥតគិតថ្លៃ និងជា open source " +
     "— ស្លាយ ទំនុកតម្កើង អត្ថបទព្រះគម្ពីរ និងផ្ទាំងខាងក្រោយ " +
     "នៅលើអេក្រង់ដែលក្រុមជំនុំមើលឃើញ។ " +

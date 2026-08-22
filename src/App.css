@@ -119,6 +119,172 @@
   --bs-btn-hover-color: var(--app-accent);
 }
 
+/* -- The congregation's screen -------------------------------------------
+ * The landing page's one bold object, and the only place on this site that
+ * departs from the theme: a projected screen is dark in a lit room and dark in
+ * an unlit one, so these three do NOT flip with `data-bs-theme`. They are
+ * depicting a surface, not painting chrome, which is also why they live here
+ * and not in `appTheme.css` -- the desktop app has no such surface to port.
+ *
+ * Contrast on `--app-screen-bg`: ink 18:1, dim 7.4:1.
+ */
+.app {
+  --app-screen-bg: #0a0c0e;
+  --app-screen-ink: #f2f5f7;
+  --app-screen-dim: #8a97a3;
+  --app-screen-edge: rgba(255, 255, 255, 0.09);
+}
+
+/*
+ * The spill IS theme-dependent, because it is light landing on the page rather
+ * than on the screen. On the dark shell it reads as glow; on the light one the
+ * same light would be invisible, so there it is the shadow the object casts.
+ */
+.app[data-bs-theme='dark'] {
+  --app-screen-spill: 0 26px 64px -26px rgba(226, 242, 247, 0.3);
+}
+
+.app[data-bs-theme='light'] {
+  --app-screen-spill: 0 26px 60px -24px rgba(10, 14, 20, 0.42);
+}
+
+.app .app-screen-stage {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto clamp(1.25rem, 3vw, 2rem);
+}
+
+.app .app-screen {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9%;
+  overflow: hidden;
+  border: 1px solid var(--app-screen-edge);
+  /* The page's own corner, so the object belongs to the page it sits on. */
+  border-radius: var(--bs-border-radius);
+  background-color: var(--app-screen-bg);
+  /*
+   * Falloff. A projector does not light a surface evenly -- it pools at the
+   * centre and drops off at the corners, and without that the hero is a black
+   * rectangle rather than a lit one. Six percent of luminance, no more.
+   */
+  background-image: radial-gradient(
+    118% 100% at 50% 44%,
+    #15191d 0%,
+    var(--app-screen-bg) 66%
+  );
+  box-shadow: var(--app-screen-spill);
+  /*
+   * Presentation software sizes a slide's type against the SLIDE, not against
+   * the room. `cqw` is the only unit that says that: the verse below keeps its
+   * proportion of the surface whether the surface is 840px on a desktop or
+   * 300px on a phone, so the hero is the same picture at every width.
+   */
+  container-type: inline-size;
+  animation: app-screen-up 420ms ease-out both;
+}
+
+.app .app-screen-slide {
+  margin: 0;
+  text-align: center;
+  color: var(--app-screen-ink);
+  /*
+   * The one place this site is not set in `system-ui`, and the page's display
+   * voice. Scripture has been set in a serif for five hundred years and every
+   * pew Bible in the room is one; a verse on the screen in the same UI face as
+   * the buttons underneath reads as a dialog box, not as the text. No download
+   * either -- these ship with the OS, and Khmer never reaches this stack
+   * (see section 4 of `lang.css`).
+   */
+  font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', Palatino,
+    'Times New Roman', serif;
+  font-size: clamp(1rem, 6.6cqw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.26;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  animation: app-screen-slide-in 520ms ease-out 200ms both;
+}
+
+/*
+ * Where a reference sits on a real slide: the bottom corner, small, quiet, in
+ * the utility voice. This is the mono stack from `.app-mono` doing a second
+ * job -- the site's label voice -- rather than a fourth family being loaded.
+ */
+.app .app-screen-ref {
+  position: absolute;
+  right: 5.5%;
+  bottom: 5.5%;
+  margin: 0;
+  color: var(--app-screen-dim);
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+  font-size: clamp(0.625rem, 1.9cqw, 0.9375rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  animation: app-screen-slide-in 520ms ease-out 320ms both;
+}
+
+/*
+ * The page's one orchestrated moment: the screen comes up, the slide arrives a
+ * beat behind it, and then nothing on this page moves again. The global
+ * `prefers-reduced-motion` block in `appTheme.css` collapses both to 0.001ms,
+ * and `both` is what makes that land on the finished state rather than on a
+ * blank screen.
+ */
+@keyframes app-screen-up {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes app-screen-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* -- Hero copy ------------------------------------------------------------
+ * Full width, not the screen's 720px. The screen is centred because it is an
+ * object and a room faces it; the words under it are words, and they belong on
+ * the same left edge as every tile below rather than on a second one of their
+ * own. One centred thing, everything else aligned.
+ */
+.app .app-hero {
+  margin: 0 0 clamp(1.5rem, 4vw, 2.5rem);
+}
+
+/*
+ * Deliberately NOT the display tier. The screen is the loud thing on this
+ * page; a title competing with it would leave two. `--app-text-xl` is the
+ * design system's one display size and it is a shade small for an `h1` at the
+ * top of a landing page, so this is the site's only step past it.
+ */
+.app .app-hero-title {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.6rem, 3.4vw, 2.15rem);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.app .app-hero-lede {
+  max-width: 62ch;
+  color: var(--app-muted);
+  font-size: clamp(1rem, 1.4vw, 1.0625rem);
+}
+
 /* -- Home tiles -----------------------------------------------------------
  * The console navigates by tabs; the site has no tabs, so its landing page
  * uses the app's other navigation surface -- the card -- one per destination.
@@ -142,16 +308,132 @@
   text-shadow: 0 0 0.48rem var(--app-accent-halo);
 }
 
+/* The header brand mark. Left alone -- the tiles below carry `.app-tile-mark`. */
 .app .app-tile-icon {
   font-size: var(--app-text-xl);
   color: var(--app-accent);
   line-height: 1;
 }
 
+.app .app-tile .card-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.app .app-tile-mark {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--bs-border-radius);
+  background-color: color-mix(in srgb, var(--app-accent) 12%, transparent);
+  color: var(--app-accent);
+  font-size: var(--app-text-lg);
+  line-height: 1;
+}
+
+/* `min-width: 0` or a long unbroken hostname in the meta line stretches the
+ * flex item past the card instead of wrapping inside it. */
+.app .app-tile-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .app .app-tile-title {
   font-size: var(--app-text-lg);
   font-weight: 600;
   margin: 0;
+}
+
+.app .app-tile-description {
+  margin-top: 0.25rem;
+  color: var(--app-muted);
+  font-size: var(--app-text-md);
+}
+
+/*
+ * What is behind the door, in the utility voice: the contents for a page on
+ * this site, the hostname for one that is not. Information, not ornament --
+ * which is the test a numbered `01 / 02 / 03` marker would have failed here,
+ * since three doors are not a sequence.
+ */
+.app .app-tile-meta {
+  margin-top: 0.5rem;
+  color: var(--app-muted);
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+  font-size: var(--app-text-xs);
+  letter-spacing: 0.06em;
+  overflow-wrap: anywhere;
+}
+
+.app .app-tile-meta-sep {
+  margin: 0 0.45rem;
+  opacity: 0.55;
+}
+
+/*
+ * The primary door. It takes the full row -- see `isPrimary` in `HomeComp` --
+ * so width alone says which one most visitors want, and the arrow is the only
+ * addition. It does not animate: the tile already lifts on hover, and a second
+ * moving part inside it is noise.
+ */
+.app .app-tile-arrow {
+  flex: 0 0 auto;
+  align-self: center;
+  color: var(--app-accent);
+  font-size: var(--app-text-lg);
+}
+
+/*
+ * Once the primary tile has a whole row to itself, stacking title over
+ * description over meta leaves two thirds of that row empty and the arrow
+ * marooned at the far end. So above `lg` the second line splits: the sentence
+ * on the left, what is behind the door on the right, the arrow closing the row.
+ * The extra width then carries information instead of air.
+ */
+@media (min-width: 992px) {
+  /*
+   * Only once the row is actually wide. Narrower than this the primary tile
+   * stacks like every other one, and centring its mark against a description
+   * that has wrapped to three lines leaves the icon floating in the middle of
+   * the card instead of beside the title it belongs to.
+   */
+  .app .app-tile-wide .card-body {
+    align-items: center;
+  }
+
+  .app .app-tile-wide .app-tile-text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 1.5rem;
+  }
+
+  .app .app-tile-wide .app-tile-heading {
+    flex: 0 0 100%;
+  }
+
+  /*
+   * `flex-basis: 0`, not `auto`. A wrapping flex container assigns lines from
+   * each item's basis BEFORE it shrinks anything, so a description whose
+   * natural width is a few pixels over pushes the meta onto a line of its own
+   * and undoes the whole arrangement. From zero it can only ever share.
+   */
+  .app .app-tile-wide .app-tile-description {
+    flex: 1 1 0;
+    min-width: 20ch;
+  }
+
+  .app .app-tile-wide .app-tile-meta {
+    flex: 0 0 auto;
+    margin-top: 0.25rem;
+    margin-left: auto;
+    white-space: nowrap;
+  }
 }
 
 /* -- Page shell ----------------------------------------------------------- */

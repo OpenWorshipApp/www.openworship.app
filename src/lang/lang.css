@@ -133,3 +133,38 @@
   word-break: break-all;
   line-height: 1.5;
 }
+
+/* ==========================================================================
+ * 4. The home page's Latin-tuned type
+ *
+ * The hero introduced three treatments that are only correct for Latin:
+ * negative tracking, positive tracking, and uppercasing. Khmer takes none of
+ * them -- it has no case at all, and letter-spacing inserts gaps INSIDE a
+ * cluster, prising a vowel sign away from the consonant it belongs to. Each
+ * rule below turns one of those off and nothing else.
+ *
+ * These carry `:root[lang='km']` rather than a bare `[lang='km']` on purpose:
+ * `AppComp` imports this sheet BEFORE `App.css`, so at equal specificity the
+ * Latin rule would win. The extra step outranks it.
+ * ========================================================================== */
+
+:root[lang='km'] .app-screen-slide,
+:root[lang='km'] .app-hero-title {
+  letter-spacing: normal;
+  /* Same stacking clearance as the other headings in section 2. */
+  line-height: 1.6;
+}
+
+/*
+ * The label voice, unset. The mono stack has no Khmer glyphs, so leaving it in
+ * place here is the difference between a verse reference and a row of tofu.
+ * This is why `.app-mono` is NOT the class on these two: `.app-mono` also
+ * means `word-break: break-all`, which is exactly wrong for Khmer.
+ */
+:root[lang='km'] .app-screen-slide,
+:root[lang='km'] .app-screen-ref,
+:root[lang='km'] .app-tile-meta {
+  font-family: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
