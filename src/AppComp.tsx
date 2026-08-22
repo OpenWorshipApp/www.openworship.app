@@ -204,7 +204,7 @@ function FooterComp() {
         </a>
         <div className="flex-fill" />
         <span className="text-muted">
-          {tran("Let every thing that hath breath praise the LORD.")}
+          Let every thing that hath breath praise the LORD.
         </span>
       </div>
     </div>

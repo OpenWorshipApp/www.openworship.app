@@ -147,13 +147,12 @@ const otherDestinations: DestinationType[] = [
  * correctly to a screen reader and needs no `aria-hidden` apology.
  */
 function ScreenComp() {
-  const tran = useTran();
   return (
     <figure className="app-screen-stage">
       <div className="app-screen">
-        <blockquote className="app-screen-slide">{tran(HOUSE_VERSE)}</blockquote>
+        <blockquote className="app-screen-slide">{HOUSE_VERSE}</blockquote>
         <figcaption className="app-screen-ref">
-          {tran(HOUSE_VERSE_REF)}
+          {HOUSE_VERSE_REF}
         </figcaption>
       </div>
     </figure>

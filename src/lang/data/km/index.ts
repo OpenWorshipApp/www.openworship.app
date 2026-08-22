@@ -64,8 +64,6 @@ const dictionary = {
   "Privacy Policy": "គោលការណ៍ឯកជនភាព",
   "AI Vigilant": "ការប្រុងប្រយ័ត្នចំពោះ AI",
   "Translate Vigilant": "ការប្រុងប្រយ័ត្នចំពោះការបកប្រែ",
-  "Let every thing that hath breath praise the LORD.":
-    "អ្វីៗទាំងអស់ដែលមានដង្ហើម ចូរសរសើរតម្កើងព្រះអម្ចាស់។",
 
   // -- Home -----------------------------------------------------------------
   /*
@@ -78,7 +76,6 @@ const dictionary = {
    * a Cambodian congregation actually reads on a slide is a call for someone
    * who sits in one. See the note at the bottom of this file.
    */
-  "Psalm 150:6": "ទំនុកតម្កើង ១៥០:៦",
   "Free and open-source presentation software for worship services — slides, lyrics, Bible text and backgrounds on the screen the congregation sees. This site is the beta testing home page.":
     "កម្មវិធីបញ្ចាំងសម្រាប់កម្មវិធីថ្វាយបង្គំ ដែលឥតគិតថ្លៃ និងជា open source " +
     "— ស្លាយ ទំនុកតម្កើង អត្ថបទព្រះគម្ពីរ និងផ្ទាំងខាងក្រោយ " +
