@@ -1,3 +1,5 @@
+import { useTran } from "./lang/langHelpers";
+
 /*
  * The console navigates by tabs along `#app-header`; the site has nowhere to
  * put a tab strip, so the landing page uses the app's other navigation
@@ -12,6 +14,12 @@ type DestinationType = {
   icon: string;
   title: string;
   description: string;
+  /*
+   * Kept OUT of `title`: the emoji is not language, and baking it into the
+   * translatable string would make the dictionary key carry a glyph a
+   * translator has no reason to touch (and could easily drop).
+   */
+  flag?: string;
   isExternal?: boolean;
 };
 
@@ -35,21 +43,24 @@ const destinations: DestinationType[] = [
   {
     href: "https://editor-km.openworship.app",
     icon: "bi-spellcheck",
-    title: "Khmer Editor 🇰🇭",
+    title: "Khmer Editor",
+    flag: "🇰🇭",
     description: "Beta. Type and correct Khmer text for slides.",
     isExternal: true,
   },
   {
     href: "https://lyric-km.openworship.app",
     icon: "bi-file-earmark-music",
-    title: "Open Lyric - Khmer 🇰🇭",
+    title: "Open Lyric - Khmer",
+    flag: "🇰🇭",
     description: "Beta. Write and lay out song lyrics for presenting.",
     isExternal: true,
   },
   {
     href: "https://biblenote-km.openworship.app",
     icon: "bi-journal-plus",
-    title: "Khmer BibleNote 🇰🇭",
+    title: "Khmer BibleNote",
+    flag: "🇰🇭",
     description: "Beta. Keep notes against the text as you study.",
     isExternal: true,
   },
@@ -62,7 +73,8 @@ const destinations: DestinationType[] = [
 ];
 
 function DestinationCardComp({ destination }: { destination: DestinationType }) {
-  const { href, icon, title, description, isExternal } = destination;
+  const tran = useTran();
+  const { href, icon, title, description, flag, isExternal } = destination;
   return (
     <div className="col-12 col-md-6 col-lg-4">
       <a
@@ -75,13 +87,16 @@ function DestinationCardComp({ destination }: { destination: DestinationType }) 
         <div className="card-body p-3">
           <div className="d-flex align-items-center gap-2 mb-2">
             <i className={`bi ${icon} app-tile-icon`} />
-            <h2 className="app-tile-title">{title}</h2>
+            <h2 className="app-tile-title">
+              {tran(title)}
+              {flag ? <span className="ms-1">{flag}</span> : null}
+            </h2>
             {isExternal ? (
               <i className="bi bi-box-arrow-up-right small text-muted ms-auto" />
             ) : null}
           </div>
           <p className="text-muted mb-0" style={{ fontSize: "var(--app-text-md)" }}>
-            {description}
+            {tran(description)}
           </p>
         </div>
       </a>
@@ -90,6 +105,7 @@ function DestinationCardComp({ destination }: { destination: DestinationType }) 
 }
 
 export default function HomeComp() {
+  const tran = useTran();
   return (
     <div>
       <div className="card mb-3">
@@ -100,9 +116,12 @@ export default function HomeComp() {
             Open Worship app
           </h1>
           <p className="text-muted mb-0">
-            Free and open-source presentation software for worship services --
-            slides, lyrics, Bible text and backgrounds on the screen the
-            congregation sees. This site is the beta testing home page.
+            {tran(
+              "Free and open-source presentation software for worship" +
+                " services -- slides, lyrics, Bible text and backgrounds on" +
+                " the screen the congregation sees. This site is the beta" +
+                " testing home page.",
+            )}
           </p>
         </div>
       </div>

@@ -1,17 +1,29 @@
 import type { ReactNode } from "react";
 
+import { useLocale, useTran } from "./lang/langHelpers";
+
 /*
  * The substance here is `PRIVACY_POLICY.md` from the desktop app repo -- one
  * policy, two surfaces, so they cannot drift into saying different things.
  * When that file changes, change this one.
+ *
+ * TRANSLATION: headings and the standing notice go through `tran`, and the
+ * body of the policy deliberately does NOT. This is a legal document, and a
+ * mistranslated one is worse than an untranslated one -- a reader would act on
+ * text that does not say what the policy says. So a non-English reader gets a
+ * page that navigates in their language and states, in their language, that
+ * the English body is the version that applies. Replace this arrangement only
+ * with a translation someone is willing to stand behind.
  *
  * The one section with no counterpart there is "This website", because the
  * app's policy describes a local desktop program and says nothing about the
  * site that hands out its installers. Everything claimed in that section is
  * checkable against this repo: no analytics or third-party scripts are
  * loaded (`index.html` and `src/` contain none), the only browser storage is
- * the theme key written by `themeHelpers.ts`, and the JSON the pages fetch is
- * served from this same origin.
+ * the two keys written by `themeHelpers.ts` and `lang/langHelpers.ts`, and
+ * the JSON the pages fetch is served from this same origin. Khmer ships as a
+ * self-hosted font for the same reason -- a Google Fonts link would make the
+ * "no third-party requests" claim above false.
  */
 
 const EFFECTIVE_DATE = "October 17, 2025";
@@ -41,17 +53,31 @@ function SectionComp({
 }
 
 export default function PrivacyPolicyComp() {
+  const tran = useTran();
+  const locale = useLocale();
+  const isTranslated = locale === "en-US";
   return (
     <div className="pb-5">
       <div className="card mb-3">
         <div className="card-body p-3 p-md-4">
           <h1 className="app-page-title mb-2">
             <i className="bi bi-shield-lock highlight-color" />
-            Privacy Policy
+            {tran("Privacy Policy")}
           </h1>
           <p className="text-muted mb-2">
-            For <strong>Open Worship app</strong> and this website.
+            {tran("For Open Worship app and this website.")}
           </p>
+          {isTranslated ? null : (
+            <div className="alert alert-warning d-flex gap-2 py-2 mb-2">
+              <i className="bi bi-exclamation-triangle-fill" />
+              <div>
+                {tran(
+                  "This page is not yet translated. The English text below" +
+                    " is the version that applies.",
+                )}
+              </div>
+            </div>
+          )}
           <div className="d-flex flex-wrap gap-2 small app-data">
             <span className="badge text-bg-secondary">
               Effective: {EFFECTIVE_DATE}
@@ -136,10 +162,17 @@ export default function PrivacyPolicyComp() {
             advertising code.
           </li>
           <li>
-            <strong>No cookies.</strong> The only thing kept in your browser is
-            a single <code className="app-mono">localStorage</code> entry
-            recording whether you chose the light, dark or system theme. It
-            never leaves your browser, and clearing your site data removes it.
+            <strong>No cookies.</strong> The only things kept in your browser
+            are two <code className="app-mono">localStorage</code> entries: the
+            theme you chose (light, dark or system) and the language you chose.
+            Neither leaves your browser, and clearing your site data removes
+            them.
+          </li>
+          <li>
+            <strong>Language detection.</strong> On a first visit the page
+            reads the language list your browser already sends with every
+            request, purely to pick a starting language. That happens inside
+            your browser and the result is not reported anywhere.
           </li>
           <li>
             <strong>No accounts.</strong> There is nothing to sign up for and no

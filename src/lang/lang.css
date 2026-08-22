@@ -1,0 +1,135 @@
+/*
+ * Script-specific typography.
+ *
+ * The rest of the site's CSS is sized for Latin text. Khmer is not Latin, and
+ * three of its properties break layouts that were only ever checked in
+ * English. Each rule below is one of those, not a preference.
+ *
+ * Everything keys off `[lang='km']`, which `applyLocaleToDocument` stamps on
+ * `<html>`. That attribute is doing real work beyond selecting these rules --
+ * see the line-breaking note.
+ */
+
+/* ==========================================================================
+ * 1. The face
+ * ========================================================================== */
+
+/*
+ * `app-Battambang` is registered by the `@font-face` block that
+ * `src/lang/data/km/index.ts` injects, and only once Khmer is selected -- so
+ * this declaration resolves to the fallback stack for everyone else, and no
+ * one downloads 220KB of Khmer outlines to read an English page.
+ *
+ * The fallbacks matter for the gap before the face loads, and for the case
+ * where it fails: every desktop OS ships a Khmer font, and naming them keeps
+ * the text readable rather than dropping it to tofu boxes.
+ */
+:root[lang='km'] body,
+[lang='km'] {
+  font-family:
+    'app-Battambang',
+    'Khmer OS', /* the de-facto standard on Khmer desktops */
+    'Noto Sans Khmer',
+    'Khmer UI', /* Windows */
+    'Khmer Sangam MN', /* macOS / iOS */
+    system-ui,
+    sans-serif;
+}
+
+/* ==========================================================================
+ * 2. Vertical metrics
+ * ========================================================================== */
+
+/*
+ * Khmer stacks. A single cluster can carry a subscript consonant (coeng)
+ * hanging below the baseline AND a vowel sign above it, so its ink box is far
+ * taller than a Latin line of the same font-size. At the `line-height: 1.5`
+ * this site uses for English, consecutive Khmer lines collide -- the
+ * descenders of one line touch the diacritics of the next, and in tight rows
+ * they clip outright.
+ *
+ * 1.9 is the smallest value that clears both at the sizes used here.
+ */
+:root[lang='km'] body {
+  line-height: 1.9;
+}
+
+/*
+ * Same reason, one level down: anything that pins its own line-height for a
+ * Latin cap-height needs the extra room too. Headings and buttons are where
+ * clipping showed first.
+ */
+[lang='km'] h1,
+[lang='km'] h2,
+[lang='km'] h3,
+[lang='km'] .app-page-title,
+[lang='km'] .app-tile-title {
+  line-height: 1.6;
+}
+
+[lang='km'] .btn,
+[lang='km'] .badge,
+[lang='km'] .form-select {
+  line-height: 1.7;
+}
+
+/*
+ * Khmer renders optically smaller than Latin at the same `font-size`, because
+ * the base consonant only occupies the middle band of that taller ink box.
+ * A small bump restores parity in the two places the site sets type small
+ * enough for it to matter.
+ */
+[lang='km'] .small,
+[lang='km'] small {
+  font-size: 0.9em;
+}
+
+/* ==========================================================================
+ * 3. Line breaking
+ * ========================================================================== */
+
+/*
+ * Khmer is written WITHOUT spaces between words. A browser therefore has no
+ * break opportunity to find by looking at the characters -- it needs a
+ * dictionary, and it only uses one when it knows the text is Khmer. That is
+ * what the `lang` attribute buys, and it is why `applyLocaleToDocument` sets
+ * it rather than the CSS alone doing the work.
+ *
+ * `word-break: normal` is stated because Bootstrap and this site's `.app-mono`
+ * both reach for `break-all` in places; inherited into Khmer that would break
+ * lines mid-cluster, splitting a consonant from the vowel that belongs to it.
+ * `overflow-wrap: break-word` is the last resort for a run with no break
+ * anywhere -- ugly, but better than text escaping its card.
+ */
+[lang='km'] {
+  word-break: normal;
+  overflow-wrap: break-word;
+  /* Khmer has no italic form; a synthesised slant just skews the glyphs. */
+  font-synthesis-style: none;
+}
+
+/*
+ * `.btn` ships `white-space: nowrap` from `appTheme.css`, which is right for
+ * English labels and wrong here: the Khmer for a two-word English label is
+ * routinely half again as wide, and a button that cannot wrap pushes out of
+ * its row instead. Buttons in this system are already sized by content, so
+ * letting them wrap costs nothing.
+ */
+[lang='km'] .btn {
+  white-space: normal;
+}
+
+/*
+ * The exception to the exception. These three hold Latin-only data --
+ * checksums, commit ids, filenames -- which is still `break-all` territory
+ * even on a Khmer page, and must never take the Khmer face.
+ */
+[lang='km'] .app-mono,
+[lang='km'] code,
+[lang='km'] pre {
+  font-family:
+    ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+  word-break: break-all;
+  line-height: 1.5;
+}

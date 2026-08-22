@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getTrueSystemInfo, useAppStateAsync } from "./helpers";
+import { useTran } from "./lang/langHelpers";
 
 function genSrc(isArm64: boolean) {
   const option = "#toolbar=0&navpanes=0&scrollbar=0";
@@ -16,6 +17,7 @@ function genSrc(isArm64: boolean) {
  * quarantine flag can be cleared without transcribing a path by hand.
  */
 function CommandComp({ command }: { command: string }) {
+  const tran = useTran();
   /*
    * The copied state was a `classList.add("btn-outline-success")` on the live
    * node. That cannot work any more and would have failed silently: the
@@ -41,14 +43,16 @@ function CommandComp({ command }: { command: string }) {
       <button
         type="button"
         className="btn btn-sm btn-app-accent-outline"
-        title="Copy the command"
+        title={tran("Copy the command")}
         onClick={() => {
           navigator.clipboard.writeText(command);
           setIsCopied(true);
         }}
       >
         <i className={"bi bi-" + (isCopied ? "clipboard-check" : "copy")} />
-        <span className="ms-1">{isCopied ? "Copied!" : "Copy"}</span>
+        <span className="ms-1">
+          {isCopied ? tran("Copied!") : tran("Copy")}
+        </span>
       </button>
     </div>
   );
@@ -59,6 +63,7 @@ const QUARANTINE_COMMAND =
 const CLEAR_COMMAND = 'xattr -cr "/Applications/Open Worship app.app"';
 
 export default function MacInstructionComp() {
+  const tran = useTran();
   const [trueSystemInfo] = useAppStateAsync(getTrueSystemInfo, []);
   if (!trueSystemInfo) {
     return null;
@@ -69,44 +74,46 @@ export default function MacInstructionComp() {
       <div className="card-header">
         <h2 className="app-page-title mb-0" style={{ fontSize: "var(--app-text-lg)" }}>
           <i className="bi bi-apple" />
-          Before you can run it on macOS
+          {tran("Before you can run it on macOS")}
         </h2>
       </div>
       <div className="card-body p-3">
         <div className="alert alert-danger d-flex gap-2">
           <i className="bi bi-exclamation-triangle-fill" />
           <div>
-            Follow every step below to run the downloaded{" "}
-            <strong>Open Worship app</strong>. If you skip one, the app will
-            not run properly. <strong>Do not skip any steps!</strong>
+            {tran(
+              "Follow every step below to run the downloaded Open Worship" +
+                " app. If you skip one, the app will not run properly.",
+            )}{" "}
+            <strong>{tran("Do not skip any steps!")}</strong>
           </div>
         </div>
         <div className="row g-3">
           <div className="col-12 col-xl-6">
             <ol className="mb-0">
+              <li className="mb-2">{tran("Download Open Worship app.")}</li>
               <li className="mb-2">
-                Download <strong>Open Worship app</strong>.
+                {tran(
+                  "Open the downloaded file and drag the Open Worship app to" +
+                    " your Applications folder.",
+                )}
               </li>
               <li className="mb-2">
-                Open the downloaded file and drag the{" "}
-                <strong>Open Worship app</strong> to your Applications folder.
+                {tran(
+                  "In your Applications folder, open the Utilities folder" +
+                    " and run the Terminal app.",
+                )}
               </li>
               <li className="mb-2">
-                In your Applications folder, open the{" "}
-                <strong>Utilities</strong> folder and run the{" "}
-                <strong>Terminal</strong> app.
-              </li>
-              <li className="mb-2">
-                In the Terminal app, type the following:
+                {tran("In the Terminal app, type the following:")}
                 <CommandComp command={QUARANTINE_COMMAND} />
-                If you are on an{" "}
-                <strong>Apple Silicon Mac (M1/M2/...)</strong>, you may need to
-                run this command too:
+                {tran(
+                  "If you are on an Apple Silicon Mac (M1/M2/...), you may" +
+                    " need to run this command too:",
+                )}
                 <CommandComp command={CLEAR_COMMAND} />
               </li>
-              <li>
-                Now <strong>Open Worship app</strong> should open correctly.
-              </li>
+              <li>{tran("Now Open Worship app should open correctly.")}</li>
             </ol>
           </div>
           <div className="col-12 col-xl-6">
@@ -119,7 +126,7 @@ export default function MacInstructionComp() {
                   }}
                 >
                   <i className="bi bi-filetype-pdf me-1" />
-                  Open in PDF Viewer
+                  {tran("Open in PDF Viewer")}
                 </button>
               </div>
               <iframe

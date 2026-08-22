@@ -1,9 +1,11 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { rootUrl, useAppStateAsync } from "./helpers";
+import { useLocaleNum, useTran } from "./lang/langHelpers";
 
 const url = `${rootUrl}/shared`;
 
 function CopyToClipboardComp({ text }: { text: string }) {
+  const tran = useTran();
   /*
    * Was a `createRef` + `querySelector("span")` that reached into its own DOM
    * to swap the label text -- and `createRef` in a function component hands
@@ -38,10 +40,10 @@ function CopyToClipboardComp({ text }: { text: string }) {
       type="button"
       className="btn btn-sm btn-app-accent-outline"
       onClick={handleCopy}
-      title="Copy the URL"
+      title={tran("Copy the URL")}
     >
       <span className="d-none d-md-inline">
-        {isCopied ? "Copied!" : "Copy URL"}
+        {isCopied ? tran("Copied!") : tran("Copy URL")}
       </span>
       <i className={"bi ms-1 bi-" + (isCopied ? "clipboard-check" : "copy")} />
     </button>
@@ -54,6 +56,7 @@ function CopyToClipboardComp({ text }: { text: string }) {
  * `bi-download`, so the action is recognisable before the label is read.
  */
 function ExternalViewComp({ filePath }: { filePath: string }) {
+  const tran = useTran();
   return (
     <div className="d-flex align-items-center gap-2">
       <a
@@ -62,10 +65,12 @@ function ExternalViewComp({ filePath }: { filePath: string }) {
         target="_blank"
         rel="noopener noreferrer"
         className="btn btn-sm btn-app-accent"
-        title={`Download ${filePath.split("/").pop()}`}
+        title={tran("Download {name}", {
+          name: filePath.split("/").pop() ?? "",
+        })}
       >
         <i className="bi bi-download me-1" />
-        Download
+        {tran("Download")}
       </a>
       <CopyToClipboardComp text={`${url}/${filePath}`} />
     </div>
@@ -175,13 +180,19 @@ function AssetSectionComp({
   filePaths?: string[];
   renderMedia?: (filePath: string) => ReactNode;
 }) {
+  const tran = useTran();
+  const localeNum = useLocaleNum();
   return (
     <div className="mb-4">
       <h2 className="app-page-title mb-2" id={id}>
         <i className={`bi ${icon} highlight-color`} />
-        {title}
+        {tran(title)}
+        {/*
+         * Counts in the reader's own digits -- `៤`, not `4`. `.app-data`
+         * still pins the advance width; Khmer digits are tabular here too.
+         */}
         <span className="badge text-bg-secondary app-data ms-1">
-          {filePaths?.length ?? 0}
+          {localeNum(filePaths?.length ?? 0)}
         </span>
       </h2>
       {filePaths?.length ? (
@@ -195,7 +206,7 @@ function AssetSectionComp({
           })}
         </div>
       ) : (
-        <div className="text-muted small">Nothing here yet.</div>
+        <div className="text-muted small">{tran("Nothing here yet.")}</div>
       )}
     </div>
   );
@@ -220,6 +231,7 @@ type AssetInfo = {
 };
 
 export default function SharedComp() {
+  const tran = useTran();
   const [assetInfo] = useAppStateAsync<AssetInfo>(() => {
     return getShareInfo();
   });
@@ -232,7 +244,7 @@ export default function SharedComp() {
             role="status"
             aria-hidden="true"
           />
-          Loading...
+          {tran("Loading...")}
         </div>
       </div>
     );
@@ -243,7 +255,7 @@ export default function SharedComp() {
         <div className="card-body p-3">
           <h1 className="app-page-title mb-2">
             <i className="bi bi-folder highlight-color" />
-            Shared
+            {tran("Shared")}
           </h1>
           <div
             className="d-flex gap-2 align-items-center"
@@ -251,8 +263,10 @@ export default function SharedComp() {
           >
             <i className="bi bi-unlock-fill" />
             <strong>
-              All assets on this page are in the public domain and can be used
-              freely.
+              {tran(
+                "All assets on this page are in the public domain and can be" +
+                  " used freely.",
+              )}
             </strong>
           </div>
         </div>

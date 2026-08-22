@@ -1,6 +1,7 @@
 import "bootstrap-icons/font/bootstrap-icons.css";
 import "bootstrap/dist/css/bootstrap.css";
 import "./appTheme.css";
+import "./lang/lang.css";
 import "./App.css";
 
 import { useEffect } from "react";
@@ -13,31 +14,93 @@ import {
   useThemeSource,
   type ThemeOptionType,
 } from "./themeHelpers";
+import {
+  languageMetas,
+  setCurrentLocale,
+  useLocale,
+  useTran,
+  type LocaleType,
+} from "./lang/langHelpers";
 
 const GITHUB_URL = "https://github.com/OpenWorshipApp/open-worship-app-dt";
 const YOUTUBE_URL = "https://www.youtube.com/@owf2025";
 
 /* Mirrors the app's `SettingGeneralThemeComp`: a `bi-palette` and a select. */
 function ThemeSelectComp() {
+  const tran = useTran();
   const { theme, themeSource, setThemeSource } = useThemeSource();
   useEffect(() => {
     applyThemeToDocument(theme);
   }, [theme]);
   return (
     <div className="d-flex align-items-center gap-1">
-      <i className="bi bi-palette" title="Theme" />
+      <i className="bi bi-palette" title={tran("Theme")} />
       <select
         className="form-select form-select-sm app-theme-select"
-        aria-label="Theme"
+        aria-label={tran("Theme")}
         value={themeSource}
         onChange={(event) => {
           setThemeSource(event.target.value as ThemeOptionType);
         }}
       >
         {themeOptions.map((option) => {
+          const label = option[0].toUpperCase() + option.slice(1);
           return (
             <option key={option} value={option}>
-              {option[0].toUpperCase() + option.slice(1)}
+              {tran(label)}
+            </option>
+          );
+        })}
+      </select>
+    </div>
+  );
+}
+
+/*
+ * The app's `SettingGeneralLanguageComp` is a row of flag buttons inside a
+ * settings panel; the site has no settings panel, so this is a select in the
+ * header beside the theme one.
+ *
+ * The rule it keeps is the important one: each option renders the language's
+ * `nativeName`, never `tran(name)`. Translating the list into whatever locale
+ * happens to be in force is what strands someone who landed in a script they
+ * cannot read -- and they are exactly the person reaching for this control.
+ */
+function LanguageSelectComp() {
+  const tran = useTran();
+  const locale = useLocale();
+  return (
+    <div className="d-flex align-items-center gap-1">
+      <i className="bi bi-translate" title={tran("Language")} />
+      <select
+        className="form-select form-select-sm app-theme-select"
+        aria-label={tran("Language")}
+        value={locale}
+        onChange={(event) => {
+          setCurrentLocale(event.target.value as LocaleType);
+        }}
+      >
+        {/*
+         * `languageMetas`, not `getAllLangsAsync()`: the latter loads every
+         * language's dictionary and font just to fill in a dropdown, which
+         * cost an English visitor both Battambang faces on every page.
+         */}
+        {languageMetas.map((meta) => {
+          return (
+            <option
+              key={meta.locale}
+              value={meta.locale}
+              title={meta.name}
+              /*
+               * The option's own text is in that language, so it is tagged as
+               * such. Without this the browser picks a font for `ខ្មែរ` using
+               * the PAGE's language, and on an English page with no Khmer
+               * face loaded that is how the one legible way back turns into
+               * a row of tofu boxes.
+               */
+              lang={meta.langCode}
+            >
+              {meta.nativeName}
             </option>
           );
         })}
@@ -47,6 +110,7 @@ function ThemeSelectComp() {
 }
 
 function HeaderComp() {
+  const tran = useTran();
   const route = useRoute();
   return (
     <div
@@ -71,24 +135,24 @@ function HeaderComp() {
       {route !== "" ? (
         <a href="/" className="app-header-link">
           <i className="bi bi-house-door-fill me-1" />
-          <span className="d-none d-md-inline">Home</span>
+          <span className="d-none d-md-inline">{tran("Home")}</span>
         </a>
       ) : null}
       <div className="flex-fill" />
       <a
         href="/download"
         className="btn btn-sm btn-app-accent-outline"
-        title="Download"
+        title={tran("Download")}
       >
         <i className="bi bi-box-arrow-in-down me-1" />
-        Download
+        {tran("Download")}
       </a>
       <a
         href={GITHUB_URL}
         className="app-header-link"
         target="_blank"
         rel="noopener noreferrer"
-        title="Fork me on GitHub"
+        title={tran("Fork me on GitHub")}
       >
         <i className="bi bi-github" />
         <span className="d-none d-lg-inline ms-1">GitHub</span>
@@ -103,18 +167,20 @@ function HeaderComp() {
         <i className="bi bi-youtube" style={{ color: "red" }} />
         <span className="d-none d-lg-inline ms-1">YouTube</span>
       </a>
+      <LanguageSelectComp />
       <ThemeSelectComp />
     </div>
   );
 }
 
 function FooterComp() {
+  const tran = useTran();
   return (
     <div className="footer app-not-selectable-text">
       <div className="app-page px-3 py-3 d-flex flex-wrap gap-3 small">
         <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
           <i className="bi bi-github me-1" />
-          Fork me on GitHub
+          {tran("Fork me on GitHub")}
         </a>
         <a href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer">
           <i className="bi bi-youtube me-1" style={{ color: "red" }} />
@@ -122,23 +188,23 @@ function FooterComp() {
         </a>
         <a href="/help">
           <i className="bi bi-question-circle me-1" />
-          Help
+          {tran("Help")}
         </a>
         <a href="/privacy-policy">
           <i className="bi bi-shield-lock me-1" />
-          Privacy Policy
+          {tran("Privacy Policy")}
         </a>
         <a href="/ai-vigilant">
           <i className="bi bi-robot me-1" />
-          AI Vigilant
+          {tran("AI Vigilant")}
         </a>
         <a href="/google-translate-vigilant">
           <i className="bi bi-translate me-1" />
-          Translate Vigilant
+          {tran("Translate Vigilant")}
         </a>
         <div className="flex-fill" />
         <span className="text-muted">
-          Let every thing that hath breath praise the LORD.
+          {tran("Let every thing that hath breath praise the LORD.")}
         </span>
       </div>
     </div>

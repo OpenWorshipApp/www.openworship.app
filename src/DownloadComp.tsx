@@ -10,6 +10,7 @@ import {
   checkIsSafari,
 } from "./helpers";
 import MacInstructionComp from "./MacInstructionComp";
+import { useTran } from "./lang/langHelpers";
 
 const AppleInstructionVisibleContext = createContext({
   isVisible: false,
@@ -145,6 +146,7 @@ function getInfo(targetDownloadInfo: any) {
  * numeric readouts.
  */
 function ChecksumComp({ checksum }: { checksum: string }) {
+  const tran = useTran();
   const [isCopied, setIsCopied] = useState(false);
   useEffect(() => {
     if (!isCopied) {
@@ -161,7 +163,7 @@ function ChecksumComp({ checksum }: { checksum: string }) {
     <div className="mt-1 small">
       <div className="d-flex align-items-center gap-1 text-muted">
         <a href="https://en.wikipedia.org/wiki/Checksum" target="_blank">
-          Checksum
+          {tran("Checksum")}
         </a>
         <span>(sha512)</span>
         <i
@@ -169,7 +171,7 @@ function ChecksumComp({ checksum }: { checksum: string }) {
             "bi app-caught-hover-pointer ms-auto " +
             (isCopied ? "bi-clipboard-check-fill" : "bi-copy")
           }
-          title="Copy the checksum"
+          title={tran("Copy the checksum")}
           role="button"
           tabIndex={0}
           style={isCopied ? { color: "var(--app-yellow-green)" } : undefined}
@@ -225,6 +227,7 @@ function RenderInstructionToggle({
     isVisible: isInstructionVisible,
     toggle: setAppleInstructionsVisible,
   } = useAppleInstructionVisible();
+  const tran = useTran();
   if (!targetDownloadInfo.isMac) {
     return null;
   }
@@ -232,9 +235,11 @@ function RenderInstructionToggle({
     <button
       type="button"
       className="btn btn-sm app-round-icon"
-      title={
-        (isInstructionVisible ? "Hide" : "Show") + " the macOS instructions"
-      }
+      title={tran(
+        isInstructionVisible
+          ? "Hide the macOS instructions"
+          : "Show the macOS instructions",
+      )}
       aria-pressed={isInstructionVisible}
       onClick={() => {
         setAppleInstructionsVisible(!isInstructionVisible);
@@ -279,6 +284,7 @@ function PortableSectionComp({
   portables: any[];
   hasInstaller: boolean;
 }) {
+  const tran = useTran();
   const [isOpen, setIsOpen] = useState(!hasInstaller);
   if (!portables.length) {
     return null;
@@ -295,9 +301,9 @@ function PortableSectionComp({
       >
         <i className={"bi bi-chevron-" + (isOpen ? "down" : "right")} />
         <i className="bi bi-file-earmark-zip" />
-        <span>Portable zip</span>
+        <span>{tran("Portable zip")}</span>
         <span className="text-muted small ms-auto">
-          {isOpen ? "Hide" : "No install needed"}
+          {isOpen ? tran("Hide") : tran("No install needed")}
         </span>
       </button>
       {isOpen ? (
@@ -320,6 +326,7 @@ function RenderDownloadItem({
   setMatchVersion?: (data: any) => void;
   columnClassName?: string;
 }) {
+  const tran = useTran();
   const [targetDownloadInfo, setTargetDownloadInfo] =
     useAppStateAsync(async () => {
       const data = await getDownloadInfo(toTargetDownloadInfoPath(targetKey));
@@ -336,7 +343,7 @@ function RenderDownloadItem({
               role="status"
               aria-hidden="true"
             />
-            Loading {targetKey}...
+            {tran("Loading {name}...", { name: targetKey })}
           </div>
         </div>
       </div>
@@ -347,7 +354,9 @@ function RenderDownloadItem({
       <div className={columnClassName}>
         <div className="card h-100">
           <div className="card-body p-3">
-            <div className="mb-2">Failed to load {targetKey}.</div>
+            <div className="mb-2">
+              {tran("Failed to load {name}.", { name: targetKey })}
+            </div>
             <button
               className="btn btn-sm btn-app-accent-outline"
               onClick={() => {
@@ -363,7 +372,7 @@ function RenderDownloadItem({
               }}
             >
               <i className="bi bi-arrow-clockwise me-1" />
-              Retry
+              {tran("Retry")}
             </button>
           </div>
         </div>
@@ -389,7 +398,7 @@ function RenderDownloadItem({
           {installers.length ? (
             <div className="mb-3">
               <div className="text-muted small mb-1">
-                <DownloadAndIconComp /> Installer here:
+                <DownloadAndIconComp /> {tran("Installer here:")}
               </div>
               <RenderDownloadLinks items={installers} />
             </div>
@@ -399,7 +408,7 @@ function RenderDownloadItem({
             hasInstaller={installers.length > 0}
           />
           <div className="d-flex flex-wrap align-items-baseline gap-1 small">
-            <strong>Commit ID:</strong>
+            <strong>{tran("Commit ID:")}</strong>
             <a
               className="app-mono app-data app-ellipsis"
               style={{ maxWidth: "250px" }}
@@ -430,6 +439,7 @@ function RenderDownloadItem({
  * (one per target) does not fire on a visit that never expands the section.
  */
 function OtherDownloadsComp({ targetKeys }: { targetKeys: string[] }) {
+  const tran = useTran();
   const [isOpen, setIsOpen] = useState(false);
   return (
     <>
@@ -444,7 +454,7 @@ function OtherDownloadsComp({ targetKeys }: { targetKeys: string[] }) {
       >
         <i className={"bi bi-chevron-" + (isOpen ? "down" : "right")} />
         <i className="bi bi-hdd-stack" />
-        <span className="app-page-title mb-0">Other Downloads</span>
+        <span className="app-page-title mb-0">{tran("Other Downloads")}</span>
         <span className="badge text-bg-secondary app-data ms-auto">
           {targetKeys.length}
         </span>
@@ -457,7 +467,7 @@ function OtherDownloadsComp({ targetKeys }: { targetKeys: string[] }) {
         </div>
       ) : (
         <div className="text-muted small mt-2">
-          Builds for other systems and CPU architectures.
+          {tran("Builds for other systems and CPU architectures.")}
         </div>
       )}
     </>
@@ -465,6 +475,7 @@ function OtherDownloadsComp({ targetKeys }: { targetKeys: string[] }) {
 }
 
 function RenderVersionChecking({ data }: { data: any }) {
+  const tran = useTran();
   const isOutdated = useMemo(() => {
     if (checkingVersion === "" || data === null) {
       return false;
@@ -484,12 +495,12 @@ function RenderVersionChecking({ data }: { data: any }) {
       {isOutdated ? (
         <span className="badge text-bg-danger">
           <i className="bi bi-exclamation-triangle-fill me-1" />(
-          {checkingVersion}) Your Version is Outdated
+          {checkingVersion}) {tran("Your Version is Outdated")}
         </span>
       ) : (
         <span className="badge text-bg-success">
-          <i className="bi bi-check-circle-fill me-1" />({checkingVersion}) Your
-          Version is Up-to-date
+          <i className="bi bi-check-circle-fill me-1" />({checkingVersion}){" "}
+          {tran("Your Version is Up-to-date")}
         </span>
       )}
     </span>
@@ -520,6 +531,7 @@ function RenderInfoComp({
   setInfo: (info: any) => void;
   trueSystemInfo: any;
 }) {
+  const tran = useTran();
   const [matchVersion, setMatchVersion] = useState<any>(null);
   if (info === undefined || trueSystemInfo === undefined) {
     return (
@@ -530,21 +542,23 @@ function RenderInfoComp({
             role="status"
             aria-hidden="true"
           />
-          Loading...
+          {tran("Loading...")}
         </div>
       </div>
     );
   }
   if (trueSystemInfo === null) {
     return (
-      <div className="alert alert-danger">Failed to load system info.</div>
+      <div className="alert alert-danger">
+        {tran("Failed to load system info.")}
+      </div>
     );
   }
   if (info === null) {
     return (
       <div className="card">
         <div className="card-body p-3">
-          <div className="mb-2">Failed to load info.</div>
+          <div className="mb-2">{tran("Failed to load info.")}</div>
           <button
             className="btn btn-sm btn-app-accent-outline"
             onClick={() => {
@@ -555,7 +569,7 @@ function RenderInfoComp({
             }}
           >
             <i className="bi bi-arrow-clockwise me-1" />
-            Retry
+            {tran("Retry")}
           </button>
         </div>
       </div>
@@ -577,7 +591,7 @@ function RenderInfoComp({
       <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
         <h2 className="app-page-title mb-0">
           <i className="bi bi-stars highlight-color" />
-          Recommend Downloads
+          {tran("Recommend Downloads")}
         </h2>
         <RenderVersionChecking data={matchVersion} />
       </div>
@@ -596,7 +610,7 @@ function RenderInfoComp({
              * on its own, exactly as it does in the header.
              */}
             <i className="bi bi-youtube me-1" style={{ color: "red" }} />
-            Watch how to install
+            {tran("Watch how to install")}
           </a>
         );
       })}
@@ -622,6 +636,7 @@ function RenderInfoComp({
 }
 
 export default function DownloadComp() {
+  const tran = useTran();
   const [trueSystemInfo] = useAppStateAsync(getTrueSystemInfo, []);
   const [isAppleInstructionsVisible, setAppleInstructionsVisible] =
     useState(false);
@@ -646,9 +661,11 @@ export default function DownloadComp() {
         <div className="alert alert-danger d-flex gap-2">
           <i className="bi bi-exclamation-triangle-fill" />
           <div>
-            Safari Browser fail to detect Apple CPU architecture, we do not
-            recommend using it for downloads. Please use Chrome, Edge, or
-            Firefox for better experience.
+            {tran(
+              "Safari Browser fail to detect Apple CPU architecture, we do" +
+                " not recommend using it for downloads. Please use Chrome," +
+                " Edge, or Firefox for better experience.",
+            )}
           </div>
         </div>
       ) : null}
