@@ -1,4 +1,6 @@
-import { useTran } from "./lang/langHelpers";
+import { useState } from "react";
+
+import { useLocaleNum, useTran } from "./lang/langHelpers";
 
 /*
  * The console navigates by tabs along `#app-header`; the site has nowhere to
@@ -23,7 +25,11 @@ type DestinationType = {
   isExternal?: boolean;
 };
 
-const destinations: DestinationType[] = [
+/*
+ * What this site is for: get the app, get media for a service, get help. Three
+ * cards, always open.
+ */
+const primaryDestinations: DestinationType[] = [
   {
     href: "/download",
     icon: "bi-box-arrow-in-down",
@@ -40,6 +46,22 @@ const destinations: DestinationType[] = [
       "Public-domain backgrounds, videos and audio you can use in a service" +
       " without asking anyone.",
   },
+  {
+    href: "/help",
+    icon: "bi-question-circle",
+    title: "Help",
+    description: "Get in touch if something does not work the way it should.",
+  },
+];
+
+/*
+ * Separate beta tools on their own domains. They were sitting between Shared
+ * and Help as equals, which put three side projects in the way of the three
+ * things a visitor actually came for -- and buried Help at the bottom of the
+ * grid. Folded away instead, on the same disclosure the download page uses for
+ * its other builds.
+ */
+const otherDestinations: DestinationType[] = [
   {
     href: "https://editor-km.openworship.app",
     icon: "bi-spellcheck",
@@ -63,12 +85,6 @@ const destinations: DestinationType[] = [
     flag: "🇰🇭",
     description: "Beta. Keep notes against the text as you study.",
     isExternal: true,
-  },
-  {
-    href: "/help",
-    icon: "bi-question-circle",
-    title: "Help",
-    description: "Get in touch if something does not work the way it should.",
   },
 ];
 
@@ -95,12 +111,62 @@ function DestinationCardComp({ destination }: { destination: DestinationType }) 
               <i className="bi bi-box-arrow-up-right small text-muted ms-auto" />
             ) : null}
           </div>
-          <p className="text-muted mb-0" style={{ fontSize: "var(--app-text-md)" }}>
+          <p
+            className="text-muted mb-0"
+            style={{ fontSize: "var(--app-text-md)" }}
+          >
             {tran(description)}
           </p>
         </div>
       </a>
     </div>
+  );
+}
+
+/*
+ * Same disclosure as `OtherDownloadsComp` on the download page -- chevron,
+ * label, count -- deliberately, so the two collapsed sections on this site
+ * behave and read as one control rather than two inventions.
+ */
+function OtherDestinationsComp() {
+  const tran = useTran();
+  const localeNum = useLocaleNum();
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <>
+      <hr className="my-4" />
+      <button
+        type="button"
+        className="btn btn-app-accent-outline w-100 d-flex align-items-center gap-2"
+        aria-expanded={isOpen}
+        onClick={() => {
+          setIsOpen(!isOpen);
+        }}
+      >
+        <i className={"bi bi-chevron-" + (isOpen ? "down" : "right")} />
+        <i className="bi bi-grid" />
+        <span className="app-page-title mb-0">{tran("Others")}</span>
+        <span className="badge text-bg-secondary app-data ms-auto">
+          {localeNum(otherDestinations.length)}
+        </span>
+      </button>
+      {isOpen ? (
+        <div className="row g-3 mt-0">
+          {otherDestinations.map((destination) => {
+            return (
+              <DestinationCardComp
+                key={destination.href}
+                destination={destination}
+              />
+            );
+          })}
+        </div>
+      ) : (
+        <div className="text-muted small mt-2">
+          {tran("Separate beta tools, each on its own site.")}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -126,7 +192,7 @@ export default function HomeComp() {
         </div>
       </div>
       <div className="row g-3">
-        {destinations.map((destination) => {
+        {primaryDestinations.map((destination) => {
           return (
             <DestinationCardComp
               key={destination.href}
@@ -135,6 +201,7 @@ export default function HomeComp() {
           );
         })}
       </div>
+      <OtherDestinationsComp />
     </div>
   );
 }

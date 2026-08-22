@@ -91,6 +91,9 @@ const dictionary = {
     "Beta។ កត់ត្រាទុកនៅពេលអ្នកសិក្សាព្រះបន្ទូល។",
   "Get in touch if something does not work the way it should.":
     "សូមទាក់ទងមកយើង បើមានអ្វីមួយដំណើរការមិនត្រឹមត្រូវ។",
+  Others: "ផ្សេងៗ",
+  "Separate beta tools, each on its own site.":
+    "ឧបករណ៍ beta ដាច់ដោយឡែក ដែលនីមួយៗមានគេហទំព័រៀងៗខ្លួន។",
 
   // -- Download -------------------------------------------------------------
   "Recommend Downloads": "ការទាញយកដែលណែនាំ",
