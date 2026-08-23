@@ -109,7 +109,7 @@
 }
 
 .app .highlight-color {
-  color: var(--app-accent);
+  color: var(--app-accent-strong);
 }
 
 .app .rotating i:before,
@@ -163,6 +163,15 @@
   text-shadow: 0 0 0.48rem color-mix(in srgb, currentColor 42%, transparent);
 }
 
+/*
+ * Bootstrap paints `code` pink (#d63384) -- a few degrees off the hue this
+ * system reserves for on-air content, on a page where nothing is on air. A
+ * path or a terminal command is just text in the utility voice.
+ */
+.app code {
+  color: inherit;
+}
+
 .app .card-header {
   min-height: var(--app-card-header-height);
   padding: 5px 8px;
@@ -198,17 +207,47 @@
   /* The console's `$header-height` is 34px; a web header carries a logo. */
   --app-header-height: 52px;
   --app-card-header-height: 40px; /* $card-header-height */
+
+  /*
+   * A shade softer than Bootstrap's 0.375rem. The hero's screen, the cards
+   * and the buttons all take this one value, so the whole page shares one
+   * corner -- the console's own is tighter, but the console is dense UI and
+   * this is a page of a few large objects.
+   */
+  --bs-border-radius: 0.5rem;
 }
 
 .app[data-bs-theme='dark'] {
-  --app-ink: #f8f9fa;
-  --app-muted: #adb5bd;
-  --app-line: #495057;
-  --app-surface: #2b3035;
+  --app-ink: #f3f6f9;
+  --app-muted: #a6b1bd;
+  --app-line: #2b3542;
+  --app-surface: #171e27;
 
-  /* Selection is not liveness. Highlighted things take the cool accent. */
+  /*
+   * The shell is the room the hero's screen is lighting: one deep blue-black
+   * ground under header, body and footer alike, rather than the three grey
+   * bands Bootstrap dealt. Cards sit on it as lit surfaces (`--app-surface`),
+   * which is what lets the screen's spill in `App.css` read as light landing
+   * on something.
+   */
+  --app-shell: #0e131a;
+
+  /* Dark ink for anything filled with the accent: the teal is light. */
+  --app-accent-ink: #0e131a;
+
+  /*
+   * Selection is not liveness. Highlighted things take the cool accent.
+   *
+   * `--app-accent` is the feature colour and is the same in both themes:
+   * fills, tints, halos and the hero's glow wear it as it is.
+   * `--app-accent-strong` is the accent as TEXT and as a hairline -- links,
+   * outline-button labels, icons beside words, the focus ring. On this dark
+   * shell that is the accent itself (12:1); the light block cuts it darker,
+   * because #5eead4 on a white card is 1.5:1 and unreadable as type.
+   */
   --app-accent: #5eead4;
   --app-accent-halo: #5eead43d;
+  --app-accent-strong: #5eead4;
 
   /*
    * THE reserved hue. In the app exactly one thing is allowed to wear it:
@@ -226,21 +265,41 @@
 
   --app-yellow-green: yellowgreen;
 
-  /* Bootstrap ships #6c757d here -- 3.29:1 on this shell. gray-500 is 7.3:1. */
-  --bs-secondary-color: #adb5bd;
+  /* Bootstrap ships #6c757d here -- 3.29:1 on this shell. `--app-muted` is 8.9:1. */
+  --bs-secondary-color: var(--app-muted);
 
-  background-color: var(--bs-gray-800);
-  color: white;
+  background-color: var(--app-shell);
+  color: var(--app-ink);
 }
 
 .app[data-bs-theme='light'] {
-  --app-ink: #212529;
-  --app-muted: #495057;
-  --app-line: #ced4da;
+  --app-ink: #1c232b;
+  --app-muted: #4c5966;
+  --app-line: #d5dce4;
   --app-surface: #ffffff;
 
-  --app-accent: #0f766e;
-  --app-accent-halo: #0f766e33;
+  /*
+   * The same room with the lights on -- and deliberately a step DOWN from
+   * white, carrying the dark shell's blue cast (both sit near hsl(213deg)).
+   * Bootstrap's `--bs-gray-200` was so close to the white cards lying on it
+   * that the page read as one flat sheet and the hero screen's cast shadow
+   * had nothing to land on. White surfaces lift off this one.
+   */
+  --app-shell: #e2e8f0;
+  /* The fill is the same light teal as in the dark theme, so its ink is dark
+   * here too (10:1). */
+  --app-accent-ink: #0e131a;
+
+  /*
+   * The feature colour, unchanged from the dark block -- see the note there.
+   * `--app-accent-strong` is the same hue taken down to where it reads as
+   * text: 5.2:1 on this shell, 6.4:1 on a white card. It is what links,
+   * outline buttons, icons-beside-words and the focus ring use; anything that
+   * is a fill or a tint still wears #5eead4 itself.
+   */
+  --app-accent: #5eead4;
+  --app-accent-halo: #5eead43d;
+  --app-accent-strong: #0f6a61;
 
   /* Reserved -- see the dark block. */
   --app-on-air: #a3007f;
@@ -248,11 +307,21 @@
 
   --app-yellow-green: rgb(118, 178, 0);
 
-  /* #6c757d is 3.79:1 on gray-200; #495057 is 6.3:1. */
-  --bs-secondary-color: #495057;
+  /* #6c757d is 3.8:1 on this shell; `--app-muted` is 5.8:1. */
+  --bs-secondary-color: var(--app-muted);
 
-  background-color: var(--bs-gray-200);
-  color: black;
+  background-color: var(--app-shell);
+  color: var(--app-ink);
+}
+
+/*
+ * Every card on the site is a surface lying on the shell, so it takes the
+ * surface and line tokens rather than Bootstrap's body colours -- which in the
+ * dark theme would have made cards darker than the ground under them.
+ */
+.app .card {
+  --bs-card-bg: var(--app-surface);
+  --bs-card-border-color: var(--app-line);
 }
 
 .app .text-muted,
@@ -260,30 +329,26 @@
   color: var(--app-muted) !important;
 }
 
-.app[data-bs-theme='dark'] .btn {
-  border: 1px solid var(--bs-gray-600);
+/*
+ * One hairline for a plain `.btn`, mixed from the ink so it sits on either
+ * shell or surface without a second rule per theme. Set through Bootstrap's
+ * variable rather than as a `border`, so a variant that names its own colour
+ * (`.btn-app-accent-outline` in `App.css`) keeps it instead of being overruled
+ * by this rule's specificity.
+ */
+.app .btn {
+  --bs-btn-border-color: color-mix(in srgb, var(--app-ink) 22%, transparent);
 }
 
-.app[data-bs-theme='light'] .btn {
-  border: 1px solid var(--bs-gray-400);
-}
+/*
+ * `#app-body` paints nothing of its own. Header, body and footer share the one
+ * shell, separated by hairlines, so the page is a single room rather than
+ * three bands of grey -- and the hero's spill can fall across all of it.
+ */
 
-.app[data-bs-theme='dark'] #app-body {
-  background-color: var(--bs-gray-700);
-}
-
-.app[data-bs-theme='light'] #app-body {
-  background-color: var(--bs-gray-300);
-}
-
-.app[data-bs-theme='dark'] #app-header .app-highlight-border-bottom,
-.app[data-bs-theme='dark'] #app-header.app-highlight-border-bottom {
-  border-bottom: 1px solid var(--bs-gray-600);
-}
-
-.app[data-bs-theme='light'] #app-header .app-highlight-border-bottom,
-.app[data-bs-theme='light'] #app-header.app-highlight-border-bottom {
-  border-bottom: 1px solid var(--bs-gray-400);
+.app #app-header .app-highlight-border-bottom,
+.app #app-header.app-highlight-border-bottom {
+  border-bottom: 1px solid var(--app-line);
 }
 
 .app[data-bs-theme='dark'] .list-group-item {
@@ -326,12 +391,8 @@
   border-bottom: 1px solid var(--bs-gray-400);
 }
 
-.app[data-bs-theme='dark'] .app-round-icon {
-  background-color: var(--bs-gray-600);
-}
-
-.app[data-bs-theme='light'] .app-round-icon {
-  background-color: var(--bs-gray-400);
+.app .app-round-icon {
+  background-color: color-mix(in srgb, var(--app-ink) 10%, transparent);
 }
 
 .app[data-bs-theme='dark'] .app-caught-hover-pointer:hover {
@@ -342,62 +403,40 @@
   text-shadow: 0 0 2px rgba(0, 0, 0, 0.198);
 }
 
-.app[data-bs-theme='dark'] .app-blank-bg {
+/* Surface and shell alternating: the checkerboard is made of the room's own
+ * two tones, so it follows the theme with them. */
+.app .app-blank-bg {
   background-image:
-    linear-gradient(45deg, var(--bs-gray-700) 25%, var(--bs-gray-800) 25%),
-    linear-gradient(-45deg, var(--bs-gray-700) 25%, var(--bs-gray-800) 25%),
-    linear-gradient(45deg, var(--bs-gray-800) 75%, var(--bs-gray-700) 75%),
-    linear-gradient(-45deg, var(--bs-gray-800) 75%, var(--bs-gray-700) 75%);
-}
-
-.app[data-bs-theme='light'] .app-blank-bg {
-  background-image:
-    linear-gradient(45deg, var(--bs-gray-400) 25%, var(--bs-gray-300) 25%),
-    linear-gradient(-45deg, var(--bs-gray-400) 25%, var(--bs-gray-300) 25%),
-    linear-gradient(45deg, var(--bs-gray-300) 75%, var(--bs-gray-400) 75%),
-    linear-gradient(-45deg, var(--bs-gray-300) 75%, var(--bs-gray-400) 75%);
+    linear-gradient(45deg, var(--app-surface) 25%, var(--app-shell) 25%),
+    linear-gradient(-45deg, var(--app-surface) 25%, var(--app-shell) 25%),
+    linear-gradient(45deg, var(--app-shell) 75%, var(--app-surface) 75%),
+    linear-gradient(-45deg, var(--app-shell) 75%, var(--app-surface) 75%);
 }
 
 /* ==========================================================================
  * scrollbar.scss
  * ========================================================================== */
 
+/* Track in the shell's tone, thumb a step of ink above it; the one pair of
+ * rules serves both themes because both are mixed from the tokens. */
 .app *::-webkit-scrollbar-track {
-  box-shadow: inset 0 0 6px rgba(255, 255, 255, 0.1);
-  background-color: var(--bs-gray-500);
+  background-color: var(--app-shell);
   border-radius: 0px;
 }
 
 .app *::-webkit-scrollbar {
   width: 7px;
   height: 7px;
-  background-color: var(--bs-gray-400);
+  background-color: var(--app-shell);
 }
 
 .app *::-webkit-scrollbar-thumb {
   border-radius: 0px;
-  background-color: var(--bs-gray-400);
+  background-color: color-mix(in srgb, var(--app-ink) 22%, transparent);
 }
 
 .app *::-webkit-scrollbar-corner {
-  background-color: var(--bs-gray-400);
-}
-
-.app[data-bs-theme='dark'] *::-webkit-scrollbar-track {
-  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.1);
-  background-color: var(--bs-gray-500);
-}
-
-.app[data-bs-theme='dark'] *::-webkit-scrollbar {
-  background-color: var(--bs-gray-600);
-}
-
-.app[data-bs-theme='dark'] *::-webkit-scrollbar-thumb {
-  background-color: var(--bs-gray-600);
-}
-
-.app[data-bs-theme='dark'] *::-webkit-scrollbar-corner {
-  background-color: var(--bs-gray-600);
+  background-color: var(--app-shell);
 }
 
 /* ==========================================================================
@@ -411,7 +450,7 @@
  * ========================================================================== */
 
 .app :focus-visible {
-  outline: 2px solid var(--app-accent) !important;
+  outline: 2px solid var(--app-accent-strong) !important;
   outline-offset: 1px;
   border-radius: var(--bs-border-radius-sm);
 }
@@ -424,7 +463,7 @@
 /* The controls that are not real buttons still have to take focus. */
 .app .app-caught-hover-pointer:focus-visible,
 .app [role='button']:focus-visible {
-  outline: 2px solid var(--app-accent) !important;
+  outline: 2px solid var(--app-accent-strong) !important;
   outline-offset: 1px;
 }
 

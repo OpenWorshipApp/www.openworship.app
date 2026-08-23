@@ -18,7 +18,7 @@ export default function HelpComp() {
             <i className="bi bi-envelope ms-1" />
           </a>
         </p>
-        <p className="mb-0">
+        <p>
           {tran("Found a bug, or want a feature? Open an issue on")}{" "}
           <a
             href="https://github.com/OpenWorshipApp/open-worship-app-dt/issues"
@@ -29,6 +29,20 @@ export default function HelpComp() {
             <i className="bi bi-box-arrow-up-right ms-1" />
           </a>
           .
+        </p>
+        {/* The third way to get help, and the one that answers the commonest
+         * question -- "how do I install it" -- without a reply. */}
+        <p className="mb-0">
+          {tran("Installation walkthroughs are on our YouTube channel.")}{" "}
+          <a
+            href="https://www.youtube.com/@owf2025"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <i className="bi bi-youtube me-1" style={{ color: "red" }} />
+            YouTube
+            <i className="bi bi-box-arrow-up-right ms-1" />
+          </a>
         </p>
       </div>
     </div>

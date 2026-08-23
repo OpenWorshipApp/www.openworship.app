@@ -230,11 +230,114 @@ type AssetInfo = {
   slides: string[];
 };
 
+/*
+ * The four sections, in page order, declared once so the jump links at the
+ * top and the sections below them cannot disagree about what is on the page.
+ */
+const SECTIONS: {
+  id: string;
+  key: keyof AssetInfo;
+  icon: string;
+  title: string;
+  renderMedia?: (filePath: string) => ReactNode;
+}[] = [
+  {
+    id: "images",
+    key: "images",
+    icon: "bi-image",
+    title: "Images",
+    renderMedia: (filePath) => {
+      return (
+        <img
+          src={`${url}/${filePath}`}
+          style={mediaStyle}
+          alt="Shared Asset"
+          loading="lazy"
+        />
+      );
+    },
+  },
+  {
+    id: "videos",
+    key: "videos",
+    icon: "bi-film",
+    title: "Videos",
+    renderMedia: (filePath) => {
+      return <video src={`${url}/${filePath}`} controls style={mediaStyle} />;
+    },
+  },
+  {
+    id: "audio",
+    key: "audios",
+    icon: "bi-music-note-beamed",
+    title: "Audio",
+    renderMedia: (filePath) => {
+      return (
+        <audio
+          src={`${url}/${filePath}`}
+          controls
+          style={{ maxWidth: "100%" }}
+        />
+      );
+    },
+  },
+  { id: "slides", key: "slides", icon: "bi-easel", title: "Slides" },
+];
+
+/*
+ * The page is four long sections, and someone after a background video had
+ * to scroll past every image to find out whether there were any. A row of
+ * jump links with the counts says what is here and takes you straight to it;
+ * `scroll-margin-top` in `App.css` keeps the landing heading clear of the
+ * sticky header.
+ */
+function SectionJumpLinksComp({ assetInfo }: { assetInfo: AssetInfo }) {
+  const tran = useTran();
+  const localeNum = useLocaleNum();
+  return (
+    <nav
+      className="d-flex flex-wrap gap-2 mt-3"
+      aria-label={tran("On this page")}
+    >
+      {SECTIONS.map((section) => {
+        return (
+          <a
+            key={section.id}
+            href={"#" + section.id}
+            className="btn btn-sm btn-app-accent-outline"
+          >
+            <i className={`bi ${section.icon} me-1`} />
+            {tran(section.title)}
+            <span className="badge text-bg-secondary app-data ms-2">
+              {localeNum(assetInfo[section.key]?.length ?? 0)}
+            </span>
+          </a>
+        );
+      })}
+    </nav>
+  );
+}
+
 export default function SharedComp() {
   const tran = useTran();
   const [assetInfo] = useAppStateAsync<AssetInfo>(() => {
     return getShareInfo();
   });
+  /*
+   * The browser honours `#videos` at load, but at load there is no `#videos`
+   * yet -- the sections only exist once the asset list has arrived -- so a
+   * shared link straight to a section used to land at the top of the page.
+   */
+  useEffect(() => {
+    if (!assetInfo) {
+      return;
+    }
+    const id = window.location.hash.slice(1);
+    if (id === "") {
+      return;
+    }
+    document.getElementById(id)?.scrollIntoView();
+  }, [assetInfo]);
   if (!assetInfo) {
     return (
       <div className="card">
@@ -269,56 +372,21 @@ export default function SharedComp() {
               )}
             </strong>
           </div>
+          <SectionJumpLinksComp assetInfo={assetInfo} />
         </div>
       </div>
-      <AssetSectionComp
-        id="images"
-        icon="bi-image"
-        title="Images"
-        filePaths={assetInfo.images}
-        renderMedia={(filePath) => {
-          return (
-            <img
-              src={`${url}/${filePath}`}
-              style={mediaStyle}
-              alt="Shared Asset"
-              loading="lazy"
-            />
-          );
-        }}
-      />
-      <AssetSectionComp
-        id="videos"
-        icon="bi-film"
-        title="Videos"
-        filePaths={assetInfo.videos}
-        renderMedia={(filePath) => {
-          return (
-            <video src={`${url}/${filePath}`} controls style={mediaStyle} />
-          );
-        }}
-      />
-      <AssetSectionComp
-        id="audio"
-        icon="bi-music-note-beamed"
-        title="Audio"
-        filePaths={assetInfo.audios}
-        renderMedia={(filePath) => {
-          return (
-            <audio
-              src={`${url}/${filePath}`}
-              controls
-              style={{ maxWidth: "100%" }}
-            />
-          );
-        }}
-      />
-      <AssetSectionComp
-        id="slides"
-        icon="bi-easel"
-        title="Slides"
-        filePaths={assetInfo.slides}
-      />
+      {SECTIONS.map((section) => {
+        return (
+          <AssetSectionComp
+            key={section.id}
+            id={section.id}
+            icon={section.icon}
+            title={section.title}
+            filePaths={assetInfo[section.key]}
+            renderMedia={section.renderMedia}
+          />
+        );
+      })}
     </div>
   );
 }

@@ -162,24 +162,44 @@ function ChecksumComp({ checksum }: { checksum: string }) {
   return (
     <div className="mt-1 small">
       <div className="d-flex align-items-center gap-1 text-muted">
-        <a href="https://en.wikipedia.org/wiki/Checksum" target="_blank">
+        <a
+          href="https://en.wikipedia.org/wiki/Checksum"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           {tran("Checksum")}
         </a>
         <span>(sha512)</span>
-        <i
-          className={
-            "bi app-caught-hover-pointer ms-auto " +
-            (isCopied ? "bi-clipboard-check-fill" : "bi-copy")
-          }
+        {/*
+         * A real button. This was an `<i role="button" tabIndex={0}>` with
+         * only an `onClick`, which a mouse could press and a keyboard could
+         * reach but not operate -- Enter and Space do nothing on an icon. It
+         * is the same control `SharedComp` uses to copy a URL, label and all,
+         * so the two copy actions on the site read as one.
+         */}
+        <button
+          type="button"
+          className="btn btn-sm btn-app-accent-outline py-0 ms-auto"
           title={tran("Copy the checksum")}
-          role="button"
-          tabIndex={0}
-          style={isCopied ? { color: "var(--app-yellow-green)" } : undefined}
           onClick={() => {
-            navigator.clipboard.writeText(checksum);
-            setIsCopied(true);
+            navigator.clipboard.writeText(checksum).then(
+              () => {
+                setIsCopied(true);
+              },
+              (error) => {
+                console.error("Failed to copy: ", error);
+              },
+            );
           }}
-        />
+        >
+          <span className="d-none d-md-inline me-1">
+            {isCopied ? tran("Copied!") : tran("Copy")}
+          </span>
+          <i
+            className={"bi bi-" + (isCopied ? "clipboard-check" : "copy")}
+            style={isCopied ? { color: "var(--app-yellow-green)" } : undefined}
+          />
+        </button>
       </div>
       <div
         className="app-mono app-data app-ellipsis text-muted"
@@ -201,10 +221,18 @@ function RenderDownloadLinks({ items }: { items: any[] }) {
             className="app-border-white-round p-2 flex-grow-1"
             style={{ minWidth: "min(100%, 260px)" }}
           >
+            {/*
+             * `download` saves the file without opening a blank tab first;
+             * `target` stays for the cross-origin case (dev, where the files
+             * come from the live site) in which the attribute is ignored and
+             * the page would otherwise navigate away.
+             */}
             <a
               href={`${rootUrl}/${item.publicPath}`}
               className="btn btn-sm btn-app-accent w-100 app-ellipsis"
+              download
               target="_blank"
+              rel="noopener noreferrer"
               title={item.fileFullName}
             >
               <i className="bi bi-download me-1" />
@@ -252,7 +280,7 @@ function RenderInstructionToggle({
         style={{
           color: isInstructionVisible
             ? "var(--app-yellow-green)"
-            : "var(--app-accent)",
+            : "var(--app-accent-strong)",
         }}
       />
     </button>
@@ -418,6 +446,7 @@ function RenderDownloadItem({
               }
               title={targetDownloadInfo.commitID}
               target="_blank"
+              rel="noopener noreferrer"
             >
               {targetDownloadInfo.commitID}
             </a>
@@ -601,6 +630,7 @@ function RenderInfoComp({
             key={link}
             href={link}
             target="_blank"
+            rel="noopener noreferrer"
             className="btn btn-sm btn-app-accent-outline mb-2"
           >
             {/*

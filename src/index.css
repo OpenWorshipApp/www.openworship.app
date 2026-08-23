@@ -23,16 +23,21 @@
 /*
  * Painted before React mounts by the inline script in `index.html`, so the
  * shell behind the mount point is already the right theme on first frame.
- * These match `--bs-gray-800` / `--bs-gray-200`, the app's two shell colours.
+ * These two literals ARE `--app-shell` from `appTheme.css`, dark then light.
+ * They cannot be written as `var(--app-shell)`: the token is declared on
+ * `.app[data-bs-theme]`, which does not exist until React mounts, and that is
+ * exactly the moment this rule covers. Change one, change the other -- a stale
+ * value here is a flash of the old shell on every load, and the ground behind
+ * an overscroll for as long as the page is open.
  */
 html[data-bs-theme='dark'],
 html[data-bs-theme='dark'] body {
-  background-color: #343a40;
+  background-color: #0e131a;
 }
 
 html[data-bs-theme='light'],
 html[data-bs-theme='light'] body {
-  background-color: #e9ecef;
+  background-color: #e2e8f0;
 }
 
 body {
@@ -55,13 +60,13 @@ body {
  * than repainting each variant back.
  */
 .app a:not(.btn) {
-  color: var(--app-accent);
+  color: var(--app-accent-strong);
   text-decoration: none;
   font-weight: 500;
 }
 
 .app a:not(.btn):hover {
-  color: var(--app-accent);
+  color: var(--app-accent-strong);
   text-decoration: underline;
   text-shadow: 0 0 0.48rem var(--app-accent-halo);
 }

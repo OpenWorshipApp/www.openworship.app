@@ -258,7 +258,8 @@ export default function HomeComp() {
           {tran(
             "Free and open-source presentation software for worship" +
               " services — slides, lyrics, Bible text and backgrounds" +
-              " on the screen the congregation sees. This site is the beta" +
+              " on the screen the congregation sees, plus a Bible reader" +
+              " for studying passages side by side. This site is the beta" +
               " testing home page.",
           )}
         </p>

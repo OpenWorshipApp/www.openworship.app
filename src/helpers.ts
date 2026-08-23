@@ -146,7 +146,9 @@ export function checkIsVersionOutdated(
 
 export function useRoute() {
   const route = useMemo(() => {
-    const pathName = window.location.pathname.slice(1);
+    // `/download/` and `/download` are the same page; a trailing slash used
+    // to fall through to the home page.
+    const pathName = window.location.pathname.replace(/^\/+|\/+$/g, "");
     return pathName;
   }, []);
   return route;

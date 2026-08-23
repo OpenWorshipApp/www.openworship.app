@@ -109,11 +109,28 @@ function LanguageSelectComp() {
   );
 }
 
+/*
+ * The two site sections that are not the download, as header links beside the
+ * brand, so that Shared and Help are reachable from every page and not only
+ * from the home tiles and the footer. Below `md` the label goes and the icon
+ * stays, which is why each carries an `aria-label`: `d-none` hides the text
+ * from a screen reader as thoroughly as from the screen.
+ *
+ * `aria-current="page"` is what marks the one you are on. The styling hangs
+ * off that attribute rather than a class, so the wayfinding cue and the
+ * accessibility cue cannot drift apart.
+ */
+const headerSections = [
+  { route: "shared", href: "/shared", icon: "bi-folder", title: "Shared" },
+  { route: "help", href: "/help", icon: "bi-question-circle", title: "Help" },
+];
+
 function HeaderComp() {
   const tran = useTran();
   const route = useRoute();
+  const isOnDownload = route === "download";
   return (
-    <div
+    <header
       id="app-header"
       className={
         "app-highlight-border-bottom app-not-selectable-text" +
@@ -149,17 +166,55 @@ function HeaderComp() {
         </span>
         <span className="d-none d-sm-inline">Open Worship app</span>
       </a>
-      {route !== "" ? (
-        <a href="/" className="app-header-link">
-          <i className="bi bi-house-door-fill me-1" />
-          <span className="d-none d-md-inline">{tran("Home")}</span>
-        </a>
-      ) : null}
+      <nav
+        className="d-flex align-items-center gap-1"
+        aria-label={tran("Site navigation")}
+      >
+        {route !== "" ? (
+          <a
+            href="/"
+            className="app-header-link"
+            title={tran("Home")}
+            aria-label={tran("Home")}
+          >
+            <i className="bi bi-house-door-fill" />
+            <span className="d-none d-md-inline ms-1">{tran("Home")}</span>
+          </a>
+        ) : null}
+        {headerSections.map((section) => {
+          const isCurrent = route === section.route;
+          return (
+            <a
+              key={section.route}
+              href={section.href}
+              className="app-header-link"
+              title={tran(section.title)}
+              aria-label={tran(section.title)}
+              aria-current={isCurrent ? "page" : undefined}
+            >
+              <i className={"bi " + section.icon} />
+              <span className="d-none d-md-inline ms-1">
+                {tran(section.title)}
+              </span>
+            </a>
+          );
+        })}
+      </nav>
       <div className="flex-fill" />
+      {/*
+       * The call to action, filled in on the download page itself: a button
+       * that still invites you to go where you already are is a small lie,
+       * and the solid accent says "you are here" in the same vocabulary the
+       * primary tile on the home page uses.
+       */}
       <a
         href="/download"
-        className="btn btn-sm btn-app-accent-outline"
+        className={
+          "btn btn-sm " +
+          (isOnDownload ? "btn-app-accent" : "btn-app-accent-outline")
+        }
         title={tran("Download")}
+        aria-current={isOnDownload ? "page" : undefined}
       >
         <i className="bi bi-box-arrow-in-down me-1" />
         {tran("Download")}
@@ -186,14 +241,14 @@ function HeaderComp() {
       </a>
       <LanguageSelectComp />
       <ThemeSelectComp />
-    </div>
+    </header>
   );
 }
 
 function FooterComp() {
   const tran = useTran();
   return (
-    <div className="footer app-not-selectable-text">
+    <footer className="footer app-not-selectable-text">
       <div className="app-page px-3 py-3 d-flex flex-wrap gap-3 small">
         <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
           <i className="bi bi-github me-1" />
@@ -224,20 +279,30 @@ function FooterComp() {
           Let every thing that hath breath praise the LORD.
         </span>
       </div>
-    </div>
+    </footer>
   );
 }
 
 export default function AppComp() {
+  const tran = useTran();
   const { theme } = useThemeSource();
   return (
     <div id="app" className="app" data-bs-theme={theme}>
+      {/*
+       * First thing in the tab order, visible only while focused. The header
+       * is nine stops on a keyboard before the page begins; this is one.
+       * `tabIndex={-1}` on the target is what lets the jump actually move
+       * focus rather than only scroll.
+       */}
+      <a href="#app-body" className="app-skip-link">
+        {tran("Skip to content")}
+      </a>
       <HeaderComp />
-      <div id="app-body">
+      <main id="app-body" tabIndex={-1}>
         <div className="app-page p-2 p-md-3">
           <RouteComp />
         </div>
-      </div>
+      </main>
       <FooterComp />
     </div>
   );
