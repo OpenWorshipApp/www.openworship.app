@@ -21,6 +21,7 @@ import {
   useTran,
   type LocaleType,
 } from "./lang/langHelpers";
+import { HOUSE_VERSE } from "./HeroStageComp";
 
 const GITHUB_URL = "https://github.com/OpenWorshipApp/open-worship-app-dt";
 const YOUTUBE_URL = "https://www.youtube.com/@owf2025";
@@ -275,9 +276,7 @@ function FooterComp() {
           {tran("Translate Vigilant")}
         </a>
         <div className="flex-fill" />
-        <span className="text-muted">
-          Let every thing that hath breath praise the LORD.
-        </span>
+        <span className="text-muted">{HOUSE_VERSE}</span>
       </div>
     </footer>
   );

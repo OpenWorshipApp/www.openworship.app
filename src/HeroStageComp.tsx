@@ -49,8 +49,8 @@ import { useTran } from "./lang/langHelpers";
  * says. Reusing it costs the hero no new English and, for the verse itself, no
  * new translation.
  */
-const HOUSE_VERSE = "Let every thing that hath breath praise the LORD.";
-const HOUSE_VERSE_REF = "Psalm 150:6";
+export const HOUSE_VERSE = "Let every thing that hath breath praise the LORD. Praise ye the LORD.";
+export const HOUSE_VERSE_REF = "Psalm 150:6";
 
 const PRESENTER_TITLE =
   "The Open Worship app's presenter window, with the slide that is live on" +
