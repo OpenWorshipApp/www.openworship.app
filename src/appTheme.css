@@ -1,0 +1,492 @@
+/*
+ * The design system of `open-worship-app-dt`, ported to the web.
+ *
+ * The desktop console keeps its system in five SCSS sheets, imported in a
+ * deliberate order (see `src/others/main.tsx` over there):
+ *   appInit -> bootstrap-override -> theme-override-{dark,light} -> scrollbar
+ *   -> interaction   (interaction LAST: it has to out-cascade Bootstrap's
+ *                     `outline: 0`, see the focus block at the bottom)
+ * This file keeps that same order in one sheet, because the site has no Sass
+ * toolchain. The section banners map 1:1 onto the app's files, so a change
+ * there is easy to mirror here.
+ *
+ * Three things are deliberately NOT ported. The app is a fixed 100vh console:
+ * it locks `body { overflow: hidden }`, makes every node `user-select: none`,
+ * and squeezes `.btn` to `padding: .25rem`. A web page scrolls, its prose has
+ * to be copyable, and its buttons are touch targets -- so those three are
+ * inverted here, each flagged at the point it appears.
+ */
+
+/* ==========================================================================
+ * appInit.scss -- structure and utilities
+ * ========================================================================== */
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app * {
+  box-sizing: border-box;
+}
+
+/*
+ * Inverted from the app. The console marks everything `user-select: none` and
+ * opts prose back in with `.app-selectable-text`; a web page IS prose, so the
+ * default flips and only the chrome opts out.
+ */
+.app-not-selectable-text,
+.app-not-selectable-text * {
+  user-select: none !important;
+}
+
+.app #app-header {
+  width: 100%;
+  min-height: var(--app-header-height);
+  flex: 0 0 auto;
+}
+
+.app #app-body {
+  width: 100%;
+  flex: 1 1 auto;
+}
+
+.app > .footer {
+  flex: 0 0 auto;
+}
+
+.app hr {
+  margin: 3px 0;
+}
+
+.app .pointer {
+  cursor: pointer;
+}
+
+/* The console's pointer affordance: a glow on hover, never a colour change. */
+.app .app-caught-hover-pointer {
+  cursor: pointer !important;
+}
+
+.app .app-ellipsis {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.app .app-ellipsis-left {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: rtl;
+  text-align: left;
+}
+
+.app .app-overflow-hidden {
+  overflow: hidden !important;
+}
+
+.app .app-overflow-hidden-x {
+  overflow-x: hidden !important;
+}
+
+.app .app-border-white-round,
+.app .app-border-whiter-round {
+  border-radius: var(--bs-border-radius);
+}
+
+.app .app-round-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.app .highlight-color {
+  color: var(--app-accent-strong);
+}
+
+.app .rotating i:before,
+.app .rotating-hover:hover i:before {
+  animation: rotating-hover 1s linear infinite;
+}
+
+@keyframes rotating-hover {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The app's checkerboard for "nothing behind this yet". Used behind media. */
+.app .app-blank-bg {
+  background-size: 20px 20px;
+  background-position:
+    0 0,
+    0 10px,
+    10px -10px,
+    -10px 0px;
+}
+
+/* ==========================================================================
+ * bootstrap-override.scss
+ * ========================================================================== */
+
+/*
+ * The signature interaction of the console: hovering a button changes NO
+ * colour, it only lights the label. Ported verbatim -- it is the single most
+ * recognisable thing about how the app feels under the cursor.
+ *
+ * `padding: .25rem` from the app is NOT ported: console density vs. a web hit
+ * target. Bootstrap's own padding stands.
+ */
+.app .btn {
+  white-space: nowrap;
+
+  --bs-btn-hover-color: var(--bs-btn-color);
+  --bs-btn-hover-bg: var(--bs-btn-bg);
+  --bs-btn-hover-border-color: var(--bs-btn-border-color);
+  text-shadow: none;
+  transition-property:
+    color, background-color, border-color, box-shadow, text-shadow;
+}
+
+.app .btn:hover:not(:disabled):not(.disabled) {
+  text-shadow: 0 0 0.48rem color-mix(in srgb, currentColor 42%, transparent);
+}
+
+/*
+ * Bootstrap paints `code` pink (#d63384) -- a few degrees off the hue this
+ * system reserves for on-air content, on a page where nothing is on air. A
+ * path or a terminal command is just text in the utility voice.
+ */
+.app code {
+  color: inherit;
+}
+
+.app .card-header {
+  min-height: var(--app-card-header-height);
+  padding: 5px 8px;
+  display: flex;
+  align-items: center;
+}
+
+.app .list-group-item {
+  border-radius: var(--bs-border-radius);
+  padding: 4px 8px;
+  margin: 0.15rem;
+}
+
+/* ==========================================================================
+ * theme-override-dark.scss / theme-override-light.scss
+ *
+ * The app publishes its semantics under `--app-*` rather than overriding
+ * `:root`, because the `open-lyric` plugin owns `--ink` / `--muted` /
+ * `--accent` for its (always light) slide surfaces. The site has no such
+ * plugin, but the prefix is kept so a token can be copied between the two
+ * projects unchanged.
+ * ========================================================================== */
+
+.app {
+  /* Type scale (interaction.scss). Reach for these before a fresh number. */
+  --app-text-xs: 0.6875rem; /* 11px -- dense badges, index columns */
+  --app-text-sm: 0.75rem; /*   12px -- captions, state readouts */
+  --app-text-md: 0.875rem; /*  14px -- secondary UI */
+  --app-text-base: 1rem; /*    16px -- body, list rows */
+  --app-text-lg: 1.25rem; /*   20px -- panel titles */
+  --app-text-xl: 1.5rem; /*    24px -- the one display tier */
+
+  /* The console's `$header-height` is 34px; a web header carries a logo. */
+  --app-header-height: 52px;
+  --app-card-header-height: 40px; /* $card-header-height */
+
+  /*
+   * A shade softer than Bootstrap's 0.375rem. The hero's screen, the cards
+   * and the buttons all take this one value, so the whole page shares one
+   * corner -- the console's own is tighter, but the console is dense UI and
+   * this is a page of a few large objects.
+   */
+  --bs-border-radius: 0.5rem;
+}
+
+.app[data-bs-theme='dark'] {
+  --app-ink: #f3f6f9;
+  --app-muted: #a6b1bd;
+  --app-line: #2b3542;
+  --app-surface: #171e27;
+
+  /*
+   * The shell is the room the hero's screen is lighting: one deep blue-black
+   * ground under header, body and footer alike, rather than the three grey
+   * bands Bootstrap dealt. Cards sit on it as lit surfaces (`--app-surface`),
+   * which is what lets the screen's spill in `App.css` read as light landing
+   * on something.
+   */
+  --app-shell: #0e131a;
+
+  /* Dark ink for anything filled with the accent: the teal is light. */
+  --app-accent-ink: #0e131a;
+
+  /*
+   * Selection is not liveness. Highlighted things take the cool accent.
+   *
+   * `--app-accent` is the feature colour and is the same in both themes:
+   * fills, tints, halos and the hero's glow wear it as it is.
+   * `--app-accent-strong` is the accent as TEXT and as a hairline -- links,
+   * outline-button labels, icons beside words, the focus ring. On this dark
+   * shell that is the accent itself (12:1); the light block cuts it darker,
+   * because #5eead4 on a white card is 1.5:1 and unreadable as type.
+   */
+  --app-accent: #5eead4;
+  --app-accent-halo: #5eead43d;
+  --app-accent-strong: #5eead4;
+
+  /*
+   * THE reserved hue. In the app exactly one thing is allowed to wear it:
+   * content that is live on a screen the congregation can see. That rule holds
+   * here unchanged -- no part of this site is ever on-air, and anything that
+   * wants to stand out uses `--app-accent` instead.
+   *
+   * The one place it is drawn is inside `HeroStageComp`'s picture of the
+   * console, on the slide that picture shows as live. That is not the site
+   * wearing the colour; it is the site quoting the app wearing it, and the
+   * quote is only correct because the token is identical in both palettes.
+   */
+  --app-on-air: #ff2bbf;
+  --app-on-air-halo: #ff2bbf59;
+
+  --app-yellow-green: yellowgreen;
+
+  /* Bootstrap ships #6c757d here -- 3.29:1 on this shell. `--app-muted` is 8.9:1. */
+  --bs-secondary-color: var(--app-muted);
+
+  background-color: var(--app-shell);
+  color: var(--app-ink);
+}
+
+.app[data-bs-theme='light'] {
+  --app-ink: #1c232b;
+  --app-muted: #4c5966;
+  --app-line: #d5dce4;
+  --app-surface: #ffffff;
+
+  /*
+   * The same room with the lights on -- and deliberately a step DOWN from
+   * white, carrying the dark shell's blue cast (both sit near hsl(213deg)).
+   * Bootstrap's `--bs-gray-200` was so close to the white cards lying on it
+   * that the page read as one flat sheet and the hero screen's cast shadow
+   * had nothing to land on. White surfaces lift off this one.
+   */
+  --app-shell: #e2e8f0;
+  /* The fill is the same light teal as in the dark theme, so its ink is dark
+   * here too (10:1). */
+  --app-accent-ink: #0e131a;
+
+  /*
+   * The feature colour, unchanged from the dark block -- see the note there.
+   * `--app-accent-strong` is the same hue taken down to where it reads as
+   * text: 5.2:1 on this shell, 6.4:1 on a white card. It is what links,
+   * outline buttons, icons-beside-words and the focus ring use; anything that
+   * is a fill or a tint still wears #5eead4 itself.
+   */
+  --app-accent: #5eead4;
+  --app-accent-halo: #5eead43d;
+  --app-accent-strong: #0f6a61;
+
+  /* Reserved -- see the dark block. */
+  --app-on-air: #a3007f;
+  --app-on-air-halo: #a3007f40;
+
+  --app-yellow-green: rgb(118, 178, 0);
+
+  /* #6c757d is 3.8:1 on this shell; `--app-muted` is 5.8:1. */
+  --bs-secondary-color: var(--app-muted);
+
+  background-color: var(--app-shell);
+  color: var(--app-ink);
+}
+
+/*
+ * Every card on the site is a surface lying on the shell, so it takes the
+ * surface and line tokens rather than Bootstrap's body colours -- which in the
+ * dark theme would have made cards darker than the ground under them.
+ */
+.app .card {
+  --bs-card-bg: var(--app-surface);
+  --bs-card-border-color: var(--app-line);
+}
+
+.app .text-muted,
+.app .text-secondary {
+  color: var(--app-muted) !important;
+}
+
+/*
+ * One hairline for a plain `.btn`, mixed from the ink so it sits on either
+ * shell or surface without a second rule per theme. Set through Bootstrap's
+ * variable rather than as a `border`, so a variant that names its own colour
+ * (`.btn-app-accent-outline` in `App.css`) keeps it instead of being overruled
+ * by this rule's specificity.
+ */
+.app .btn {
+  --bs-btn-border-color: color-mix(in srgb, var(--app-ink) 22%, transparent);
+}
+
+/*
+ * `#app-body` paints nothing of its own. Header, body and footer share the one
+ * shell, separated by hairlines, so the page is a single room rather than
+ * three bands of grey -- and the hero's spill can fall across all of it.
+ */
+
+.app #app-header .app-highlight-border-bottom,
+.app #app-header.app-highlight-border-bottom {
+  border-bottom: 1px solid var(--app-line);
+}
+
+.app[data-bs-theme='dark'] .list-group-item {
+  border: 1px solid #ffffff0e;
+}
+
+.app[data-bs-theme='dark'] .list-group-item:not(.active):hover {
+  border: 1px solid #0d6dfd83;
+}
+
+.app[data-bs-theme='light'] .list-group-item {
+  border: 1px solid #0000000e;
+}
+
+.app[data-bs-theme='light'] .list-group-item:not(.active):hover {
+  border: 1px solid #04204b83;
+}
+
+.app[data-bs-theme='dark'] .app-border-white-round {
+  border: 1px solid var(--bs-gray-600);
+}
+
+.app[data-bs-theme='dark'] .app-border-whiter-round {
+  border: 1px dashed var(--bs-gray-400);
+}
+
+.app[data-bs-theme='dark'] .app-border-bottom-white-round {
+  border-bottom: 1px solid var(--bs-gray-600);
+}
+
+.app[data-bs-theme='light'] .app-border-white-round {
+  border: 1px solid var(--bs-gray-400);
+}
+
+.app[data-bs-theme='light'] .app-border-whiter-round {
+  border: 1px dashed var(--bs-gray-600);
+}
+
+.app[data-bs-theme='light'] .app-border-bottom-white-round {
+  border-bottom: 1px solid var(--bs-gray-400);
+}
+
+.app .app-round-icon {
+  background-color: color-mix(in srgb, var(--app-ink) 10%, transparent);
+}
+
+.app[data-bs-theme='dark'] .app-caught-hover-pointer:hover {
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.198);
+}
+
+.app[data-bs-theme='light'] .app-caught-hover-pointer:hover {
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.198);
+}
+
+/* Surface and shell alternating: the checkerboard is made of the room's own
+ * two tones, so it follows the theme with them. */
+.app .app-blank-bg {
+  background-image:
+    linear-gradient(45deg, var(--app-surface) 25%, var(--app-shell) 25%),
+    linear-gradient(-45deg, var(--app-surface) 25%, var(--app-shell) 25%),
+    linear-gradient(45deg, var(--app-shell) 75%, var(--app-surface) 75%),
+    linear-gradient(-45deg, var(--app-shell) 75%, var(--app-surface) 75%);
+}
+
+/* ==========================================================================
+ * scrollbar.scss
+ * ========================================================================== */
+
+/* Track in the shell's tone, thumb a step of ink above it; the one pair of
+ * rules serves both themes because both are mixed from the tokens. */
+.app *::-webkit-scrollbar-track {
+  background-color: var(--app-shell);
+  border-radius: 0px;
+}
+
+.app *::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+  background-color: var(--app-shell);
+}
+
+.app *::-webkit-scrollbar-thumb {
+  border-radius: 0px;
+  background-color: color-mix(in srgb, var(--app-ink) 22%, transparent);
+}
+
+.app *::-webkit-scrollbar-corner {
+  background-color: var(--app-shell);
+}
+
+/* ==========================================================================
+ * interaction.scss -- keep this section LAST
+ *
+ * Bootstrap ships `outline: 0` on `.btn:focus` and on form controls, and a
+ * focused element matches both `:focus` and `:focus-visible` at the same
+ * specificity -- so whichever rule loads later wins. Losing the ring silently
+ * is the failure this block exists to prevent, so `!important` here is
+ * deliberate, and is the narrowest tool that works.
+ * ========================================================================== */
+
+.app :focus-visible {
+  outline: 2px solid var(--app-accent-strong) !important;
+  outline-offset: 1px;
+  border-radius: var(--bs-border-radius-sm);
+}
+
+/* Pointer users never see the ring; it is not a hover affordance. */
+.app :focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* The controls that are not real buttons still have to take focus. */
+.app .app-caught-hover-pointer:focus-visible,
+.app [role='button']:focus-visible {
+  outline: 2px solid var(--app-accent-strong) !important;
+  outline-offset: 1px;
+}
+
+/*
+ * Numeric readouts -- versions, checksums, byte counts -- sat in proportional
+ * digits and shifted their neighbours every time they changed. Tabular figures
+ * pin the advance width so a changing number stays still.
+ */
+.app .app-data {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/*
+ * Honour the preference globally rather than per-component, so a new animation
+ * is covered the day it is written. Spinners are exempt: they are the only
+ * signal that a fetch is still working, and freezing one reads as a hung page.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .app *:not(.spinner-border):not(.spinner-grow) {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

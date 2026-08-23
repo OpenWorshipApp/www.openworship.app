@@ -1,7 +1,1196 @@
+/*
+ * Site-only layout. Anything that also exists in the desktop app belongs in
+ * `appTheme.css` instead.
+ */
+
 #root {
   width: 100%;
-  height: 100%;
-  overflow: hidden;
   margin: 0;
   padding: 0;
+}
+
+/* -- Header ---------------------------------------------------------------
+ * The app's `#app-header` is a 34px strip of tabs with a
+ * `app-highlight-border-bottom` under it. Same strip here, sized for a logo
+ * and made sticky, because the site scrolls where the console does not.
+ */
+.app #app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: blur(8px);
+}
+
+/* The shell at 84%: enough for the blur to show the page sliding under it. */
+.app #app-header {
+  background-color: color-mix(in srgb, var(--app-shell) 84%, transparent);
+}
+
+.app .app-brand {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/*
+ * The brand mark, turning between the app's two halves. See the note in
+ * `AppComp` for why there are two glyphs.
+ *
+ * A flip rather than a crossfade. Each face is fully gone before the other
+ * starts arriving -- out over 44-50%, in over 50-56% -- because two different
+ * silhouettes fading through each other read as a smudge, while one leaving
+ * edge-on and another arriving edge-on reads as a single object turning. The
+ * cycle is deliberately long: this sits in the header of every page and is not
+ * what anyone came to look at.
+ *
+ * The resting state is the projector, which is what the global
+ * `prefers-reduced-motion` block leaves on screen.
+ */
+.app .app-brand-mark {
+  position: relative;
+  display: inline-block;
+  /* 1em of the size `.app-tile-icon` sets, which is exactly what one `bi`
+   * glyph occupies -- so reserving the box costs the header no extra width. */
+  width: 1em;
+  height: 1em;
+  perspective: 220px;
+}
+
+.app .app-brand-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: app-brand-front 9s ease-in-out infinite;
+}
+
+.app .app-brand-face-back {
+  opacity: 0;
+  animation-name: app-brand-back;
+}
+
+@keyframes app-brand-front {
+  0%,
+  44% {
+    opacity: 1;
+    transform: rotateY(0deg);
+  }
+  50%,
+  94% {
+    opacity: 0;
+    transform: rotateY(90deg);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg);
+  }
+}
+
+@keyframes app-brand-back {
+  0%,
+  50% {
+    opacity: 0;
+    transform: rotateY(-90deg);
+  }
+  56%,
+  88% {
+    opacity: 1;
+    transform: rotateY(0deg);
+  }
+  94%,
+  100% {
+    opacity: 0;
+    transform: rotateY(-90deg);
+  }
+}
+
+/* -- Footer ---------------------------------------------------------------
+ * Same hairline the header wears, mirrored. The console's own `> .footer` is
+ * a 5px `--bs-dark` strip with nothing in it; the site has links to put there.
+ */
+.app > .footer {
+  border-top: 1px solid var(--app-line);
+}
+
+.app .app-header-link {
+  color: inherit;
+  font-weight: 500;
+  font-size: var(--app-text-md);
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--bs-border-radius);
+  opacity: 0.85;
+}
+
+.app .app-header-link:hover {
+  color: inherit;
+  opacity: 1;
+  text-decoration: none;
+}
+
+/*
+ * The section you are on. A tint and a bar under it rather than a colour
+ * change, because every header link is already in the accent -- colour has
+ * nothing left to say here, and position does.
+ */
+.app .app-header-link[aria-current='page'] {
+  opacity: 1;
+  font-weight: 600;
+  background-color: color-mix(in srgb, var(--app-accent) 12%, transparent);
+  box-shadow: inset 0 -2px 0 var(--app-accent-strong);
+}
+
+/*
+ * The skip link: parked above the viewport, and pulled down only while it has
+ * keyboard focus. `a.` rather than `.`, because `index.css` colours every
+ * `a:not(.btn)` at (0,3,0) and this has to win on colour.
+ */
+.app a.app-skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.75rem;
+  z-index: 20;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--bs-border-radius);
+  background-color: var(--app-accent);
+  color: var(--app-accent-ink);
+  font-weight: 600;
+  transform: translateY(-200%);
+  transition: transform 0.15s ease;
+}
+
+.app a.app-skip-link:focus-visible {
+  transform: none;
+}
+
+/* The skip target takes focus programmatically; a ring round the whole page
+ * body says nothing useful. */
+.app #app-body:focus-visible {
+  outline: none !important;
+}
+
+/*
+ * Anything a `#fragment` can land on sits under the sticky header otherwise:
+ * the jump scrolls the heading to the very top of the viewport, and the
+ * header then covers it.
+ */
+.app h1[id],
+.app h2[id],
+.app h3[id] {
+  scroll-margin-top: calc(var(--app-header-height) + 1rem);
+}
+
+/* The theme picker mirrors the app's Settings > Theme select, icon included. */
+.app .app-theme-select {
+  width: auto;
+  font-size: var(--app-text-md);
+  padding-top: 0.15rem;
+  padding-bottom: 0.15rem;
+  cursor: pointer;
+}
+
+/* -- Accent buttons -------------------------------------------------------
+ * The site used `btn-info` for every call to action, which is Bootstrap's
+ * #0dcaf0 -- a colour the design system never chose. It reads at roughly
+ * 1.9:1 as outline text on the light shell (`--bs-gray-200`), so the header's
+ * Download button was close to invisible in light mode, and its cyan fill
+ * sits a few degrees off `--app-accent`, so the two looked like a mistake
+ * side by side.
+ *
+ * Bootstrap 5.3 drives buttons entirely through `--bs-btn-*`, so a variant
+ * built on the app's one accent is just a handful of custom properties.
+ *
+ * The filled variant wears the accent itself and takes `--app-accent-ink`,
+ * which is dark in both themes now that the fill is the same light teal in
+ * both. The outline variant is text and a hairline, so it takes
+ * `--app-accent-strong` -- the accent where that is readable, a darker cut
+ * of it where it is not. See the token notes in `appTheme.css`.
+ */
+.app .btn-app-accent,
+.app .btn-app-accent-outline {
+  --bs-btn-focus-shadow-rgb: 94, 234, 212;
+}
+
+.app .btn-app-accent {
+  --bs-btn-bg: var(--app-accent);
+  --bs-btn-border-color: var(--app-accent);
+  --bs-btn-color: var(--app-accent-ink);
+}
+
+.app .btn-app-accent-outline {
+  --bs-btn-color: var(--app-accent-strong);
+  --bs-btn-border-color: var(--app-accent-strong);
+  --bs-btn-bg: transparent;
+}
+
+/*
+ * `bootstrap-override.scss` pins every hover colour to its resting value --
+ * a hovered button in this system lights up, it does not change colour. The
+ * outline variant is the one place that needs saying again, because
+ * Bootstrap's own `.btn-outline-*` fills on hover.
+ */
+.app .btn-app-accent-outline:hover:not(:disabled):not(.disabled) {
+  --bs-btn-hover-bg: color-mix(in srgb, var(--app-accent) 12%, transparent);
+  --bs-btn-hover-color: var(--app-accent-strong);
+}
+
+/* -- The congregation's screen -------------------------------------------
+ * The landing page's one bold object. It follows the theme picker like the
+ * rest of the page: dark surface with light type in the dark, light surface
+ * with dark type in the light. (An earlier version pinned it dark in both, on
+ * the argument that a projected screen is dark in any room -- but a black slab
+ * on a light page reads as a hole in it, and the picker is there to be
+ * believed.) They live here rather than in `appTheme.css` because the desktop
+ * app has no such surface to port.
+ *
+ * `--app-screen-pool` is the centre of the projector's throw; `--app-screen-bg`
+ * is the corner it falls off to. See the gradient on `.app-screen`.
+ *
+ * NOT the same tokens as the slide previews inside the drawn console below --
+ * those are `--app-console-slide-*`, and they stay dark in both themes.
+ */
+.app[data-bs-theme='dark'] {
+  /* Contrast on `--app-screen-bg`: ink 18:1, dim 7.4:1. */
+  --app-screen-bg: #0a0c0e;
+  --app-screen-pool: #15191d;
+  --app-screen-ink: #f2f5f7;
+  --app-screen-dim: #8a97a3;
+  --app-screen-edge: rgba(255, 255, 255, 0.09);
+}
+
+.app[data-bs-theme='light'] {
+  /* Contrast on `--app-screen-bg`: ink 17:1, dim 5.3:1. */
+  --app-screen-bg: #f4f7fa;
+  --app-screen-pool: #ffffff;
+  --app-screen-ink: #12171d;
+  --app-screen-dim: #5b6774;
+  /* Darker than the dark theme's hairline: a near-white surface on a light
+   * shell needs a stated edge or it bleeds into the page. */
+  --app-screen-edge: rgba(10, 14, 20, 0.14);
+}
+
+/*
+ * The spill IS theme-dependent, because it is light landing on the page rather
+ * than on the screen. On the dark shell it reads as glow; on the light one the
+ * same light would be invisible, so there it is the shadow the object casts.
+ *
+ * Two parts to it in the dark. `--app-screen-spill` is the tight halo at the
+ * screen's own edge; `--app-screen-glow` is the wide pool it throws across
+ * the room -- over the page behind it and down onto the two windows below --
+ * which is what makes the shell read as a room with a screen lit in it rather
+ * than a dark rectangle on a dark page. In the light it is simply off.
+ */
+.app[data-bs-theme='dark'] {
+  --app-screen-spill: 0 26px 64px -26px rgba(226, 242, 247, 0.3);
+  --app-screen-glow: rgba(160, 234, 224, 0.24);
+}
+
+.app[data-bs-theme='light'] {
+  --app-screen-spill: 0 26px 60px -24px rgba(10, 14, 20, 0.42);
+  --app-screen-glow: transparent;
+}
+
+.app .app-screen-stage {
+  position: relative;
+  /* So the pool's `z-index: -1` stays inside the stage instead of dropping
+   * behind the page's own background. */
+  isolation: isolate;
+  width: 100%;
+  /*
+   * No cap. The screen takes the page's full width, which is the same width
+   * the row of two windows underneath it takes -- one edge down the left of
+   * the whole hero and one down the right, rather than a narrow screen
+   * floating over a wider row. It stays 16:9 while it does it, because that is
+   * the shape of the thing it depicts and a screen that is not 16:9 is not a
+   * screen; the height that follows from the width is the price of that, and
+   * it is the right price.
+   */
+  max-width: none;
+  margin: 0 auto;
+}
+
+/*
+ * The pool of light. Wider than the screen and reaching well below it, because
+ * a projector's throw spills past the surface it is aimed at; centred a little
+ * above the middle so more of it lands on the page under the screen, where the
+ * windows are, than on the header above. It comes up with the screen and a
+ * beat slower, the way a room brightens after the lamp strikes.
+ */
+.app .app-screen-stage::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -16% -12% -40%;
+  pointer-events: none;
+  background: radial-gradient(
+    50% 58% at 50% 42%,
+    var(--app-screen-glow) 0%,
+    transparent 72%
+  );
+  animation: app-screen-up 900ms ease-out 120ms both;
+}
+
+.app .app-screen {
+  position: relative;
+  /*
+   * A true 16:9 while the screen is narrow, because that is the shape of the
+   * thing it depicts and on a phone the height it costs is nobody's problem.
+   * Above `md` it is cropped -- see the rule below the slide. The declaration
+   * stays here so the honest shape is the default and the crop is the stated
+   * exception, rather than the other way round.
+   */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--app-screen-edge);
+  /* The page's own corner, so the object belongs to the page it sits on. */
+  border-radius: var(--bs-border-radius);
+  background-color: var(--app-screen-bg);
+  /*
+   * Falloff. A projector does not light a surface evenly -- it pools at the
+   * centre and drops off at the corners, and without that the hero is a flat
+   * rectangle rather than a lit one. Six percent of luminance, no more, which
+   * is why both ends of it are tokens: the pool has to sit that far above the
+   * corners in either theme, and in the light one that means the brighter
+   * colour is the white.
+   */
+  background-image: radial-gradient(
+    118% 100% at 50% 44%,
+    var(--app-screen-pool) 0%,
+    var(--app-screen-bg) 66%
+  );
+  box-shadow: var(--app-screen-spill);
+  /*
+   * Presentation software sizes a slide's type against the SLIDE, not against
+   * the room. `cqw` is the only unit that says that: the verse below keeps its
+   * proportion of the surface whether the surface is 840px on a desktop or
+   * 300px on a phone, so the hero is the same picture at every width.
+   */
+  container-type: inline-size;
+  animation: app-screen-up 420ms ease-out both;
+}
+
+.app .app-screen-slide {
+  margin: 0;
+  text-align: center;
+  color: var(--app-screen-ink);
+  /*
+   * The one place this site is not set in `system-ui`, and the page's display
+   * voice. Scripture has been set in a serif for five hundred years and every
+   * pew Bible in the room is one; a verse on the screen in the same UI face as
+   * the buttons underneath reads as a dialog box, not as the text. No download
+   * either -- these ship with the OS, and Khmer never reaches this stack
+   * (see section 4 of `lang.css`).
+   */
+  font-family: Georgia, 'Iowan Old Style', 'Palatino Linotype', Palatino,
+    'Times New Roman', serif;
+  /*
+   * Still a proportion of the slide rather than of the page -- that is the
+   * whole reason for `cqw` -- but a smaller one than it was. 6.6% was set when
+   * the surface topped out at 720px wide; across the page's full width that
+   * put the verse at 70-odd pixels, which is bigger than a projector throws it
+   * and made the screen shout over the two windows under it.
+   */
+  font-size: 1.2em;
+  font-weight: 400;
+  line-height: 1.26;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  animation: app-screen-slide-in 520ms ease-out 200ms both;
+}
+
+/*
+ * Where a reference sits on a real slide: the bottom corner, small, quiet, in
+ * the utility voice. This is the mono stack from `.app-mono` doing a second
+ * job -- the site's label voice -- rather than a fourth family being loaded.
+ */
+.app .app-screen-ref {
+  position: absolute;
+  right: 5.5%;
+  bottom: 5.5%;
+  margin: 0;
+  color: var(--app-screen-dim);
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+  /* Down with the verse, and in the same proportion. */
+  font-size: clamp(0.625rem, 1.4cqw, 0.9375rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  animation: app-screen-slide-in 520ms ease-out 320ms both;
+}
+
+/*
+ * The page's one orchestrated moment: the screen comes up, the slide arrives a
+ * beat behind it, and then nothing on this page moves again. The global
+ * `prefers-reduced-motion` block in `appTheme.css` collapses both to 0.001ms,
+ * and `both` is what makes that land on the finished state rather than on a
+ * blank screen.
+ */
+@keyframes app-screen-up {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes app-screen-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* -- The presenter window -------------------------------------------------
+ * The drawing beside the screen -- see `HeroStageComp`, which explains why the
+ * console is drawn rather than screenshotted.
+ *
+ * Every mark in it is painted from a token, which is what makes the whole
+ * window follow the theme picker in the header exactly as the real console
+ * does. The two exceptions are in the SVG itself as literal colours: the
+ * palette swatches and the media background. Those belong to a user's slides
+ * rather than to this site's chrome, and a slide does not change colour
+ * because the person browsing the site prefers light mode.
+ */
+.app {
+  /*
+   * A slide preview is a slide, not a panel. These three do NOT follow the
+   * theme -- unlike the hero's screen above, which the visitor is looking AT,
+   * these are thumbnails inside a picture of the app, and the app draws a
+   * slide dark whatever the console's own theme is. Keeping them fixed is also
+   * what stops the ink going dark-on-dark the moment the site is in light
+   * mode: the tile underneath it never lightens.
+   */
+  --app-console-slide: #141a1f;
+  --app-console-slide-ink: #f2f5f7;
+  --app-console-slide-dim: #8a97a3;
+}
+
+.app .app-hero-stage {
+  display: grid;
+  gap: clamp(1rem, 2.6vw, 1.75rem);
+  margin: 0 0 clamp(1.25rem, 3vw, 2rem);
+}
+
+/*
+ * The two windows, in one row. They share a bottom edge rather than a middle
+ * one -- they are the same drawing at the same size, so this only matters
+ * while the row is narrow enough that one of them wraps its own contents, but
+ * a rule that says "these stand on the same floor" is the right one to write.
+ *
+ * They stack below `md`. A list row is 16 units of a 560-unit box, so at half
+ * of a phone's width the rows stop being rows and turn into texture; one above
+ * the other at full width keeps both readable, and the reading order is the
+ * same either way.
+ */
+.app .app-console-row {
+  display: grid;
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+  align-items: end;
+}
+
+@media (min-width: 768px) {
+  .app .app-console-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.app .app-console {
+  display: block;
+  width: 100%;
+  /*
+   * 560 is the drawing's own width, so this is 1:1 at most and never upscaled.
+   * Two of them plus the gap come to the page's full width, which is what puts
+   * the row's outer edges on the same two lines as the screen above it.
+   */
+  max-width: 560px;
+  margin: 0 auto;
+  /*
+   * The screen casts light onto the page; this casts a shadow onto it. Same
+   * object logic as `--app-screen-spill`, and the same reason it flips with
+   * the theme: one is a lit surface, the other is a lump of hardware.
+   */
+  filter: drop-shadow(0 18px 34px rgba(3, 6, 10, 0.38));
+  /* Third in the hero's arrival: screen, then slide, then these two. */
+  animation: app-console-in 520ms ease-out 460ms both;
+}
+
+/* A beat behind the first, so the row arrives left to right rather than as one
+ * block. Any more than this and it reads as a page still loading. */
+.app .app-console-second {
+  animation-delay: 600ms;
+}
+
+.app[data-bs-theme='light'] .app-console {
+  filter: drop-shadow(0 18px 30px rgba(10, 14, 20, 0.22));
+}
+
+@keyframes app-console-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The window and its furniture. */
+.app .app-console-window {
+  fill: var(--app-surface);
+  stroke: var(--app-line);
+  stroke-width: 1;
+}
+
+.app .app-console-rule {
+  stroke: var(--app-line);
+  stroke-width: 1;
+}
+
+.app .app-console-panel {
+  fill: color-mix(in srgb, var(--app-ink) 7%, transparent);
+}
+
+.app .app-console-row {
+  fill: color-mix(in srgb, var(--app-ink) 6%, transparent);
+}
+
+.app .app-console-pill {
+  fill: color-mix(in srgb, var(--app-ink) 9%, transparent);
+}
+
+/* A tab holding something, and the header's one accent-coloured button. */
+.app .app-console-pill-active {
+  fill: color-mix(in srgb, var(--app-accent) 20%, transparent);
+}
+
+.app .app-console-pill-accent {
+  fill: color-mix(in srgb, var(--app-accent) 32%, transparent);
+  stroke: color-mix(in srgb, var(--app-accent) 55%, transparent);
+  stroke-width: 1;
+}
+
+/*
+ * Every label in the real window is one of these. Ink at a third of full
+ * strength: enough to read as writing across a 520px drawing, not so much that
+ * eight rows of it out-shout the slide that is actually live.
+ */
+.app .app-console-bar {
+  fill: color-mix(in srgb, var(--app-ink) 32%, transparent);
+}
+
+.app .app-console-bar-dim {
+  fill: color-mix(in srgb, var(--app-ink) 20%, transparent);
+}
+
+.app .app-console-glyph {
+  fill: color-mix(in srgb, var(--app-accent) 45%, transparent);
+}
+
+.app .app-console-idle-dot {
+  fill: color-mix(in srgb, var(--app-ink) 16%, transparent);
+}
+
+/* A stroke so white does not vanish into the light theme's white window. */
+.app .app-console-swatch {
+  stroke: rgba(0, 0, 0, 0.28);
+  stroke-width: 0.5;
+}
+
+/* The slides. These take the screen's palette, not the window's, because that
+ * is what they are: little copies of the surface next to them. */
+.app .app-console-tile {
+  fill: var(--app-console-slide);
+}
+
+.app .app-console-slide-ink {
+  fill: var(--app-console-slide-ink);
+  opacity: 0.82;
+}
+
+.app .app-console-slide-ref {
+  fill: var(--app-console-slide-dim);
+}
+
+.app .app-console-slide-rule {
+  stroke: var(--app-console-slide-dim);
+  stroke-width: 1;
+  opacity: 0.35;
+}
+
+.app .app-console-ray {
+  fill: #ffffff;
+  opacity: 0.07;
+}
+
+.app .app-console-play {
+  fill: #ffffff;
+  opacity: 0.5;
+}
+
+/*
+ * On air. Marching ants plus a slow breath -- the app's own dashed magenta
+ * border, kept moving because a dashed border that does not move is just a
+ * dashed border. Two animations rather than one: the march has to be linear
+ * and the breath has to ease, and forcing both through one timing function
+ * makes the ants stutter.
+ */
+.app .app-console-on-air {
+  fill: none;
+  stroke: var(--app-on-air);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  animation:
+    app-console-ants 1.8s linear infinite,
+    app-console-glow 2.6s ease-in-out infinite;
+}
+
+@keyframes app-console-ants {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+
+@keyframes app-console-glow {
+  0%,
+  100% {
+    stroke-opacity: 1;
+  }
+  50% {
+    stroke-opacity: 0.5;
+  }
+}
+
+.app .app-console-live-dot {
+  fill: var(--app-on-air);
+  animation: app-console-breath 2.6s ease-in-out infinite;
+}
+
+@keyframes app-console-breath {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/*
+ * The operator, working. The selection walks down the document list and back
+ * up it while the verse stays where it is -- `alternate` rather than a fifth
+ * keyframe returning to the top, because a cursor that snaps home reads as a
+ * glitch and one that walks back reads as somebody still looking.
+ *
+ * The holds are what make it legible: roughly two thirds of each step is spent
+ * stopped on a row.
+ */
+.app .app-console-cursor {
+  fill: color-mix(in srgb, var(--app-accent) 16%, transparent);
+  stroke: var(--app-accent-strong);
+  stroke-width: 1;
+  animation: app-console-cursor 7.2s ease-in-out infinite alternate;
+}
+
+@keyframes app-console-cursor {
+  0%,
+  16% {
+    transform: translateY(0);
+  }
+  25%,
+  41% {
+    transform: translateY(20px);
+  }
+  50%,
+  66% {
+    transform: translateY(40px);
+  }
+  75%,
+  100% {
+    transform: translateY(60px);
+  }
+}
+
+/*
+ * The service clock, running down. `stroke-dasharray` is one full lap -- 2pi
+ * times the radius -- so the offset reads as time left rather than as a
+ * pattern sliding around the rim, and the rotation puts zero at the top where
+ * a clock keeps it.
+ */
+.app .app-console-timer-track {
+  fill: color-mix(in srgb, var(--app-ink) 8%, transparent);
+  stroke: color-mix(in srgb, var(--app-ink) 16%, transparent);
+  stroke-width: 2;
+}
+
+.app .app-console-timer {
+  fill: none;
+  stroke: var(--app-accent-strong);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 56.55;
+  transform-box: view-box;
+  transform-origin: 152px 200px;
+  transform: rotate(-90deg);
+  animation: app-console-timer 7.2s linear infinite;
+}
+
+@keyframes app-console-timer {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 56.55;
+  }
+}
+
+.app .app-console-timer-crown {
+  fill: color-mix(in srgb, var(--app-ink) 30%, transparent);
+}
+
+/* The wallpaper, drifting. Starts and ends clear of the tile it crosses, so
+ * the loop has no moment where a bright band is parked on the slide. */
+.app .app-console-sheen {
+  animation: app-console-sheen 9s ease-in-out infinite;
+}
+
+@keyframes app-console-sheen {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(212px);
+  }
+}
+
+/*
+ * The reading panel. Verse numbers take the app's green, which is the one
+ * colour in the whole drawing borrowed from neither the accent nor the on-air
+ * pair -- and it is borrowed because it is what makes six bars read as
+ * scripture instead of as a paragraph.
+ */
+.app .app-console-verse-num {
+  fill: var(--app-yellow-green);
+}
+
+/*
+ * Somebody dragging across a phrase, on the same 7.2s clock as the cursor and
+ * the service timer so the whole window keeps one time. `scaleX` from the
+ * line's own left edge rather than an animated `width`: the geometry
+ * properties are only CSS in some engines, and a transform is CSS in all of
+ * them. It rests selected, so that is what a reduced-motion visitor sees.
+ */
+.app .app-console-highlight {
+  fill: color-mix(in srgb, var(--app-accent) 32%, transparent);
+  transform-box: view-box;
+  transform-origin: 418px 0;
+  animation: app-console-highlight 7.2s ease-in-out infinite;
+}
+
+@keyframes app-console-highlight {
+  0%,
+  18% {
+    transform: scaleX(0);
+  }
+  30%,
+  80% {
+    transform: scaleX(1);
+  }
+  90%,
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+/* The cross reference that phrase brings back, a beat after the selection
+ * lands. Same clock again; the delay is in the keyframes, not in a
+ * `animation-delay`, so the two can never drift apart. */
+.app .app-console-xref-hit {
+  animation: app-console-xref 7.2s ease-in-out infinite;
+}
+
+@keyframes app-console-xref {
+  0%,
+  30% {
+    opacity: 0.3;
+  }
+  42%,
+  80% {
+    opacity: 1;
+  }
+  90%,
+  100% {
+    opacity: 0.3;
+  }
+}
+
+/*
+ * The reader's highlighter, going across three lines of the focused passage
+ * one after another. This is the whole reason the second window is in the hero
+ * -- reading is not a static act, and three rectangles that were simply THERE
+ * would say nothing that the lines underneath them do not already say.
+ *
+ * The stagger is `animation-delay` on identical keyframes rather than three
+ * keyframe blocks: same duration means the three can never drift apart, and
+ * one place to change the timing.
+ */
+.app .app-reader-wipe {
+  fill: color-mix(in srgb, var(--app-accent) 30%, transparent);
+  transform-box: view-box;
+  /* The left edge of the passage column, which is where a hand starts. */
+  transform-origin: 284px 0;
+  animation: app-reader-wipe 7.2s ease-in-out infinite;
+}
+
+.app .app-reader-wipe-2 {
+  animation-delay: 0.34s;
+}
+
+.app .app-reader-wipe-3 {
+  animation-delay: 0.68s;
+}
+
+@keyframes app-reader-wipe {
+  0%,
+  14% {
+    transform: scaleX(0);
+  }
+  26%,
+  80% {
+    transform: scaleX(1);
+  }
+  90%,
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+/*
+ * The verse-number grid across the top of a passage, and the one number the
+ * reader is on. Green because verse numbers are green in the app; the current
+ * one takes the accent, because being on it is selection and selection is
+ * accent everywhere else in this drawing too.
+ */
+.app .app-console-verse-chip {
+  fill: color-mix(in srgb, var(--app-yellow-green) 26%, transparent);
+}
+
+.app .app-console-verse-chip-current {
+  fill: color-mix(in srgb, var(--app-accent) 55%, transparent);
+}
+
+/* A section heading is the one bar in a passage set in bold, so it is the one
+ * bar drawn at full ink. */
+.app .app-console-heading {
+  fill: color-mix(in srgb, var(--app-ink) 62%, transparent);
+}
+
+/* The app rings the passage that has focus in its cool accent -- a solid ring,
+ * never the dashed magenta, because focus is not the same claim as on air. */
+.app .app-console-focus {
+  fill: none;
+  stroke: var(--app-accent-strong);
+  stroke-width: 1.5;
+  opacity: 0.75;
+}
+
+/* What the passage turns up: the verse being read, and the name the app found
+ * in it. A beat after the highlighter lands, on the same clock. */
+.app .app-reader-hit {
+  animation: app-reader-hit 7.2s ease-in-out infinite;
+}
+
+@keyframes app-reader-hit {
+  0%,
+  26% {
+    opacity: 0.35;
+  }
+  38%,
+  80% {
+    opacity: 1;
+  }
+  90%,
+  100% {
+    opacity: 0.35;
+  }
+}
+
+/* The mini screen's casting badge. Three arcs, one behind the other. */
+.app .app-console-arc {
+  fill: none;
+  stroke: var(--app-on-air);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  animation: app-console-arc 2.6s ease-out infinite;
+}
+
+.app .app-console-arc-1 {
+  opacity: 0.95;
+}
+
+.app .app-console-arc-2 {
+  opacity: 0.6;
+  animation-delay: 0.22s;
+}
+
+.app .app-console-arc-3 {
+  opacity: 0.3;
+  animation-delay: 0.44s;
+}
+
+@keyframes app-console-arc {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.95;
+  }
+  60%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* -- Hero copy ------------------------------------------------------------
+ * Full width, not the screen's 720px. The screen is centred because it is an
+ * object and a room faces it; the words under it are words, and they belong on
+ * the same left edge as every tile below rather than on a second one of their
+ * own. One centred thing, everything else aligned.
+ */
+.app .app-hero {
+  margin: 0 0 clamp(1.5rem, 4vw, 2.5rem);
+}
+
+/*
+ * Deliberately NOT the display tier. The screen is the loud thing on this
+ * page; a title competing with it would leave two. `--app-text-xl` is the
+ * design system's one display size and it is a shade small for an `h1` at the
+ * top of a landing page, so this is the site's only step past it.
+ */
+.app .app-hero-title {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.6rem, 3.4vw, 2.15rem);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.app .app-hero-lede {
+  max-width: 62ch;
+  color: var(--app-muted);
+  font-size: clamp(1rem, 1.4vw, 1.0625rem);
+}
+
+/* -- Home tiles -----------------------------------------------------------
+ * The console navigates by tabs; the site has no tabs, so its landing page
+ * uses the app's other navigation surface -- the card -- one per destination.
+ */
+.app .app-tile {
+  display: block;
+  color: inherit;
+  height: 100%;
+  /*
+   * Lit from above, faintly: a few percent of ink along the top edge falling
+   * to the plain surface. It is the difference between a card that is a
+   * coloured rectangle and one that is an object with a top, and it is the
+   * same light the screen above is throwing.
+   */
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--app-ink) 4%, var(--app-surface)) 0%,
+    var(--app-surface) 60%
+  );
+  border: 1px solid var(--app-line);
+  box-shadow: 0 1px 2px rgba(3, 6, 10, 0.12);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.app .app-tile:hover {
+  color: inherit;
+  text-decoration: none;
+  transform: translateY(-2px);
+  border-color: var(--app-accent-strong);
+  box-shadow: 0 0 0 1px var(--app-accent-halo), 0 10px 26px -6px var(--app-accent-halo);
+}
+
+.app .app-tile:hover .app-tile-title {
+  text-shadow: 0 0 0.48rem var(--app-accent-halo);
+}
+
+/* The header brand mark. Left alone -- the tiles below carry `.app-tile-mark`. */
+.app .app-tile-icon {
+  font-size: var(--app-text-xl);
+  color: var(--app-accent-strong);
+  line-height: 1;
+}
+
+.app .app-tile .card-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.app .app-tile-mark {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--bs-border-radius);
+  /* The accent at two strengths, lit from the top-left like the card. */
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--app-accent) 24%, transparent),
+    color-mix(in srgb, var(--app-accent) 8%, transparent)
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--app-accent) 30%, transparent);
+  color: var(--app-accent-strong);
+  font-size: var(--app-text-lg);
+  line-height: 1;
+}
+
+/*
+ * The primary door's mark is the one solid accent on the page: it already has
+ * the whole row, and this says in colour what the width says in shape. Dark
+ * ink on the light teal, white on the dark one -- same pairing as
+ * `.btn-app-accent`.
+ */
+.app .app-tile-wide .app-tile-mark {
+  background: var(--app-accent);
+  box-shadow: 0 6px 16px -6px var(--app-accent-halo);
+  color: var(--app-accent-ink);
+}
+
+/* `min-width: 0` or a long unbroken hostname in the meta line stretches the
+ * flex item past the card instead of wrapping inside it. */
+.app .app-tile-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.app .app-tile-title {
+  font-size: var(--app-text-lg);
+  font-weight: 600;
+  margin: 0;
+}
+
+.app .app-tile-description {
+  margin-top: 0.25rem;
+  color: var(--app-muted);
+  font-size: var(--app-text-md);
+}
+
+/*
+ * What is behind the door, in the utility voice: the contents for a page on
+ * this site, the hostname for one that is not. Information, not ornament --
+ * which is the test a numbered `01 / 02 / 03` marker would have failed here,
+ * since three doors are not a sequence.
+ */
+.app .app-tile-meta {
+  margin-top: 0.5rem;
+  color: var(--app-muted);
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+  font-size: var(--app-text-xs);
+  letter-spacing: 0.06em;
+  overflow-wrap: anywhere;
+}
+
+.app .app-tile-meta-sep {
+  margin: 0 0.45rem;
+  opacity: 0.55;
+}
+
+/*
+ * The primary door. It takes the full row -- see `isPrimary` in `HomeComp` --
+ * so width alone says which one most visitors want, and the arrow is the only
+ * addition. It does not animate: the tile already lifts on hover, and a second
+ * moving part inside it is noise.
+ */
+.app .app-tile-arrow {
+  flex: 0 0 auto;
+  align-self: center;
+  color: var(--app-accent-strong);
+  font-size: var(--app-text-lg);
+}
+
+/*
+ * Once the primary tile has a whole row to itself, stacking title over
+ * description over meta leaves two thirds of that row empty and the arrow
+ * marooned at the far end. So above `lg` the second line splits: the sentence
+ * on the left, what is behind the door on the right, the arrow closing the row.
+ * The extra width then carries information instead of air.
+ */
+@media (min-width: 992px) {
+  /*
+   * Only once the row is actually wide. Narrower than this the primary tile
+   * stacks like every other one, and centring its mark against a description
+   * that has wrapped to three lines leaves the icon floating in the middle of
+   * the card instead of beside the title it belongs to.
+   */
+  .app .app-tile-wide .card-body {
+    align-items: center;
+  }
+
+  .app .app-tile-wide .app-tile-text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 1.5rem;
+  }
+
+  .app .app-tile-wide .app-tile-heading {
+    flex: 0 0 100%;
+  }
+
+  /*
+   * `flex-basis: 0`, not `auto`. A wrapping flex container assigns lines from
+   * each item's basis BEFORE it shrinks anything, so a description whose
+   * natural width is a few pixels over pushes the meta onto a line of its own
+   * and undoes the whole arrangement. From zero it can only ever share.
+   */
+  .app .app-tile-wide .app-tile-description {
+    flex: 1 1 0;
+    min-width: 20ch;
+  }
+
+  .app .app-tile-wide .app-tile-meta {
+    flex: 0 0 auto;
+    margin-top: 0.25rem;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+}
+
+/* -- Page shell ----------------------------------------------------------- */
+.app .app-page {
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+.app .app-page-title {
+  font-size: var(--app-text-xl);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/*
+ * Checksums, commit ids and terminal snippets: long, unbreakable, and the
+ * reason the download cards used to scroll sideways on a phone.
+ */
+.app .app-mono {
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+  font-size: var(--app-text-sm);
+  word-break: break-all;
 }
