@@ -127,9 +127,26 @@ function HeaderComp() {
        * system reserves for on-air content, so as site chrome it would make
        * the loudest thing on every page the one colour that is supposed to
        * mean "this is live". Swap this for the real mark when there is one.
+       *
+       * Two glyphs, not one. The app is a projector and it is a Bible -- the
+       * console's two detached windows are literally Slide Editor and Bible
+       * Reader -- and a single mark has to pick one of those and be wrong
+       * about the other half of the app all day. This one turns between them
+       * instead; the flip itself is in `App.css`.
+       *
+       * The `aria-label` is what the link is called under `sm`, where the
+       * name beside the mark is hidden and the anchor would otherwise have
+       * nothing in it a screen reader could announce.
        */}
-      <a href="/" className="app-brand d-flex align-items-center gap-2">
-        <i className="bi bi-projector-fill app-tile-icon" />
+      <a
+        href="/"
+        className="app-brand d-flex align-items-center gap-2"
+        aria-label="Open Worship app"
+      >
+        <span className="app-brand-mark app-tile-icon" aria-hidden="true">
+          <i className="bi bi-projector-fill app-brand-face" />
+          <i className="bi bi-book-fill app-brand-face app-brand-face-back" />
+        </span>
         <span className="d-none d-sm-inline">Open Worship app</span>
       </a>
       {route !== "" ? (

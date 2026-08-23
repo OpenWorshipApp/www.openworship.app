@@ -81,6 +81,18 @@ const dictionary = {
     "— ស្លាយ ទំនុកតម្កើង អត្ថបទព្រះគម្ពីរ និងផ្ទាំងខាងក្រោយ " +
     "នៅលើអេក្រង់ដែលក្រុមជំនុំមើលឃើញ។ " +
     "គេហទំព័រនេះជាទំព័រដើមសម្រាប់ការសាកល្បង beta។",
+  /*
+   * The `<title>` of each of the two drawings in the hero -- what a screen
+   * reader announces in place of them. The drawings themselves carry no words,
+   * which is the whole reason there are only two entries here for the pair.
+   */
+  "The Open Worship app's presenter window, with the slide that is live on the screen marked.":
+    "បង្អួចបញ្ចាំងរបស់ Open Worship app " +
+    "ដោយស្លាយដែលកំពុងបង្ហាញលើអេក្រង់ត្រូវបានសម្គាល់។",
+  "The Open Worship app's Bible reader, with passages open side by side and a phrase being marked in one of them.":
+    "កម្មវិធីអានព្រះគម្ពីររបស់ Open Worship app " +
+    "ដែលបើកអត្ថបទច្រើនក្បៀងគ្នា " +
+    "ហើយកំពុងគូសសម្គាល់ឃ្លាមួយនៅក្នុងអត្ថបទមួយក្នុងចំណោមនោះ។",
   Shared: "ធនធានចែករំលែក",
   "Installers and portable builds for Windows, Mac and Linux, with the one matching this machine picked out first.":
     "កម្មវិធីដំឡើង និងកំណែចល័តសម្រាប់ Windows, Mac និង Linux " +

@@ -212,10 +212,14 @@
 
   /*
    * THE reserved hue. In the app exactly one thing is allowed to wear it:
-   * content that is live on a screen the congregation can see. Nothing on this
-   * site is ever on-air, so the token is defined -- to keep the two palettes
-   * literally identical -- and then deliberately left unused. Anything here
-   * that wants to stand out uses `--app-accent`.
+   * content that is live on a screen the congregation can see. That rule holds
+   * here unchanged -- no part of this site is ever on-air, and anything that
+   * wants to stand out uses `--app-accent` instead.
+   *
+   * The one place it is drawn is inside `HeroStageComp`'s picture of the
+   * console, on the slide that picture shows as live. That is not the site
+   * wearing the colour; it is the site quoting the app wearing it, and the
+   * quote is only correct because the token is identical in both palettes.
    */
   --app-on-air: #ff2bbf;
   --app-on-air-halo: #ff2bbf59;

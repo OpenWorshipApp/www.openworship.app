@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import HeroStageComp from "./HeroStageComp";
 import { useLocaleNum, useTran } from "./lang/langHelpers";
 
 /*
@@ -10,16 +11,6 @@ import { useLocaleNum, useTran } from "./lang/langHelpers";
  *
  * `GoBackHomeComp` used to live here; the header carries the Home link now.
  */
-
-/*
- * The hero's one line of copy, and the reason the hero is what it is -- see
- * `ScreenComp`. Psalm 150:6 is this project's own verse: it is what the footer
- * signs off with, and `PSA.150.6` is what the desktop app's placeholder logo
- * says. Reusing it costs the hero no new English and, for the verse itself, no
- * new translation.
- */
-const HOUSE_VERSE = "Let every thing that hath breath praise the LORD.";
-const HOUSE_VERSE_REF = "Psalm 150:6";
 
 /*
  * A meta entry either is language or it is not, and that decides whether it
@@ -130,34 +121,6 @@ const otherDestinations: DestinationType[] = [
     isExternal: true,
   },
 ];
-
-/*
- * The hero.
- *
- * Not a screenshot of the console. A screenshot shows a visitor the panel
- * layout of software they have not installed yet; this shows them the one
- * thing they have already seen from a pew -- the app's OUTPUT, on the surface
- * the whole room is facing. So it is a real 16:9 box, it stays dark in both
- * themes because a projected screen is dark in any room, and the type inside
- * scales with the box rather than with the page, which is what presentation
- * software does to a slide.
- *
- * `<figure>` / `<blockquote>` / `<figcaption>` rather than divs, because that
- * is honestly what this is: a quotation with its attribution. It then reads
- * correctly to a screen reader and needs no `aria-hidden` apology.
- */
-function ScreenComp() {
-  return (
-    <figure className="app-screen-stage">
-      <div className="app-screen">
-        <blockquote className="app-screen-slide">{HOUSE_VERSE}</blockquote>
-        <figcaption className="app-screen-ref">
-          {HOUSE_VERSE_REF}
-        </figcaption>
-      </div>
-    </figure>
-  );
-}
 
 function DestinationMetaComp({ meta }: { meta: MetaType[] }) {
   const tran = useTran();
@@ -284,11 +247,12 @@ export default function HomeComp() {
     <div>
       {/*
        * No card around this, and no `bi-projector-fill` on the heading. The
-       * screen above it is a projector's output at full size; an icon of one
-       * beside the title is the same idea said twice and smaller.
+       * stage above it is a projector's output at full size, next to the
+       * window driving it; an icon of a projector beside the title is the same
+       * idea said twice and smaller.
        */}
       <div className="app-hero">
-        <ScreenComp />
+        <HeroStageComp />
         <h1 className="app-hero-title">Open Worship app</h1>
         <p className="app-hero-lede mb-0">
           {tran(
