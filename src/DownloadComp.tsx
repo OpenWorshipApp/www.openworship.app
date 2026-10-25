@@ -77,6 +77,22 @@ function getOsNameAndIcon({
   return null;
 }
 
+function getArchInfo(targetDownloadInfo: any) {
+  return !targetDownloadInfo.is64System ? (
+    " 32bit"
+  ) : targetDownloadInfo.isArm64 ? (
+    <a href="https://en.wikipedia.org/wiki/AArch64" target="_blank">
+      {" "}
+      Arm64
+    </a>
+  ) : (
+    <a href="https://en.wikipedia.org/wiki/X86-64" target="_blank">
+      {" "}
+      64bit
+    </a>
+  );
+}
+
 function getInfo(targetDownloadInfo: any) {
   if (targetDownloadInfo.isMac) {
     return (
@@ -95,19 +111,7 @@ function getInfo(targetDownloadInfo: any) {
     );
   }
   if (targetDownloadInfo.isWindows) {
-    return !targetDownloadInfo.is64System ? (
-      " 32bit"
-    ) : targetDownloadInfo.isArm64 ? (
-      <a href="https://en.wikipedia.org/wiki/AArch64" target="_blank">
-        {" "}
-        Arm64
-      </a>
-    ) : (
-      <a href="https://en.wikipedia.org/wiki/X86-64" target="_blank">
-        {" "}
-        64bit
-      </a>
-    );
+    return getArchInfo(targetDownloadInfo);
   }
   if (targetDownloadInfo.isLinux) {
     return (
@@ -130,6 +134,7 @@ function getInfo(targetDownloadInfo: any) {
             }}
           />
         ) : null}
+        {getArchInfo(targetDownloadInfo)}
       </>
     );
   }
